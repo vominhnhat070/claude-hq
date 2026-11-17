@@ -1,0 +1,68 @@
+{
+  "name": "claude-hq",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "start:live": "node scripts/start.mjs --live",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "server": "tsx server/index.ts",
+    "server:live": "tsx server/index.ts --live",
+    "build:ui": "vite build",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=electron/server.mjs --external:@anthropic-ai/claude-agent-sdk --banner:js=\"import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);\"",
+    "app": "electron .",
+    "dist": "npm run build:ui && npm run build:server && electron-builder --win portable"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.317"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "electron": "^45.2.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.1.0",
+    "pixi.js": "^8.22.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "main": "electron/main.cjs",
+  "description": "Claude HQ - văn phòng AI agent nhìn từ trên xuống",
+  "author": "Claude HQ",
+  "build": {
+    "appId": "local.claude-hq",
+    "productName": "Claude HQ",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@anthropic-ai/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Claude-HQ-${version}.${ext}"
+    },
+    "compression": "normal"
+  }
+}
