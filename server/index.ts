@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { MAX_FILES } from '../shared/attachments';
@@ -9,7 +10,8 @@ import { PermissionBroker } from './permissions';
 import { ClaudeRunner } from './claudeRunner';
 import { buildComposeScript, playDemo, playScript } from './demo';
 import { demoCompose, demoOptimized } from './refine';
-import { mimeFor, resolvePreviewPath } from './preview';
+import { injectPicker, mimeFor, resolvePreviewPath } from './preview';
+import { DEFAULT_REPAIR_SKILL, REPAIR_LIMITS, buildRepairPrompt } from '../shared/repair';
 import { UploadError, attachmentBlock, resolveAttachments, saveUpload } from './uploads';
 
 const PORT = Number(process.env['HQ_PORT'] ?? 4317);
@@ -64,6 +66,14 @@ const PromptBody = z.object({
   refine: z.boolean().optional(),
   /** Ids of files uploaded with POST /upload; they travel with the request. */
   files: z.array(z.string().regex(/^[0-9a-f]{16}$/)).max(MAX_FILES).optional(),
+  /** "Direct edit": the element the user clicked in the preview. The Repair agent changes its look or effect. */
+  repair: z
+    .object({
+      selector: z.string().max(REPAIR_LIMITS.selector),
+      html: z.string().max(REPAIR_LIMITS.html),
+      file: z.string().max(REPAIR_LIMITS.file),
+    })
+    .optional(),
 });
 /** One round of the prompt workspace: the user's idea, their latest version of the prompt, and new comments or data. */
 const ComposeBody = z.object({
@@ -111,11 +121,14 @@ function startRun(body: z.infer<typeof PromptBody>, res: http.ServerResponse): v
   const files = resolveAttachments(body.files);
   if (!files) return send(res, 400, { error: GONE });
   // The files go to the orchestrator together with the prompt.
-  const prompt = files.length > 0 ? `${body.prompt}\n\n${attachmentBlock(files)}` : body.prompt;
+  const withFiles = files.length > 0 ? `${body.prompt}\n\n${attachmentBlock(files)}` : body.prompt;
+  const repair = body.repair;
+  const prompt = repair ? buildRepairPrompt(withFiles, repair) : withFiles;
 
   // The previous run's rewritten prompt is no longer current.
   hub.publish({ kind: 'refined', original: '', optimized: '' });
-  const refine = body.refine !== false;
+  // A direct edit is already precise (it names the element), so the prompt agent does not rewrite it.
+  const refine = repair ? false : body.refine !== false;
 
   if (mode === 'demo') {
     // No reset: agents from the last demo run stay in the office (resting in the café) and walk back to their desks for this one.
@@ -140,7 +153,14 @@ function startRun(body: z.infer<typeof PromptBody>, res: http.ServerResponse): v
   if (body.newSession) hub.publish({ kind: 'reset' });
 
   runner
-    .run({ prompt, cwd: dir, skill: body.skill, newSession: body.newSession, refine })
+    .run({
+      prompt,
+      label: repair ? `Sửa: ${body.prompt}`.slice(0, 200) : undefined,
+      cwd: dir,
+      skill: body.skill ?? (repair ? DEFAULT_REPAIR_SKILL : undefined),
+      newSession: body.newSession,
+      refine,
+    })
     .catch((err) => console.error('run failed:', err instanceof Error ? err.message : err))
     .finally(() => {
       broker.cancelAll();
@@ -220,19 +240,32 @@ function servePreview(url: URL, res: http.ServerResponse): void {
   const type = file ? mimeFor(file) : null;
   if (!file || !type) return send(res, 404, { error: 'not found' });
 
+  const headers = {
+    'content-type': type,
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+    'content-security-policy': 'sandbox allow-scripts allow-forms allow-popups',
+    'access-control-allow-origin': '*',
+  };
+  // HTML pages get the small "pick an element" script for direct edit; every other file streams as is.
+  if (type.startsWith('text/html')) {
+    readFile(file, 'utf8').then(
+      (html) => {
+        res.writeHead(200, headers);
+        res.end(injectPicker(html));
+      },
+      () => send(res, 404, { error: 'not found' }),
+    );
+    return;
+  }
+
   const stream = createReadStream(file);
   stream.on('error', () => {
     if (!res.headersSent) send(res, 404, { error: 'not found' });
     else res.destroy();
   });
   stream.on('open', () => {
-    res.writeHead(200, {
-      'content-type': type,
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-      'content-security-policy': 'sandbox allow-scripts allow-forms allow-popups',
-      'access-control-allow-origin': '*',
-    });
+    res.writeHead(200, headers);
     stream.pipe(res);
   });
 }

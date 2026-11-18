@@ -1,7 +1,8 @@
 // One command to start Claude HQ: the bridge (port 4317) and the web page (port 5173), both on this computer only.
 //   npm start         demo mode (free, fake agents)
 //   npm run start:live   real Claude Code (uses your account, asks before every write or command)
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
@@ -13,6 +14,9 @@ if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
   const py = path.join(process.env.LOCALAPPDATA, 'Programs', 'Python', 'Python312');
   if (existsSync(py)) env.PATH = `${py};${env.PATH ?? env.Path ?? ''}`;
 }
+
+// Make sure the bundled design skills (ui-ux-pro-max, scroll-craft) are installed; keeps any copy the user already has.
+spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'install-skills.mjs')], { stdio: 'inherit' });
 
 // The commands are fixed text (nothing typed by a user is put into them), so one string is safe and avoids Node's shell warning.
 const run = (name, command) => {

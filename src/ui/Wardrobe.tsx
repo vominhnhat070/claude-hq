@@ -14,8 +14,7 @@ const OUTFIT_VI: Record<Role, string> = {
   writer: 'Áo len, mũ bere và bút lông',
   designer: 'Tạp dề và bảng màu',
   data: 'Vest và biểu đồ',
-  security: 'Đồ bảo hộ và khiên',
-};
+  security: 'Đồ bảo hộ và khiên',};
 
 interface Props {
   agents: AgentState[];

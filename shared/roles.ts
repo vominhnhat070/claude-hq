@@ -64,7 +64,8 @@ export const ROLE_INFO: Record<Role, RoleInfo> = {
     label: 'Designer',
     zone: 'design',
     outfit: 'apron + palette',
-    skills: ['ui-ux-pro-max', 'ecc:design-system'],
+    // ui-ux-pro-max decides the look; scroll-craft builds scroll effects and layered heroes. "Sửa trực tiếp" in the preview uses both.
+    skills: ['ui-ux-pro-max', 'scroll-craft', 'ecc:design-system'],
   },
   data: {
     label: 'Data Analyst',

@@ -4,6 +4,8 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/install-skills.mjs",
+    "skills": "node scripts/install-skills.mjs --force",
     "start": "node scripts/start.mjs",
     "start:live": "node scripts/start.mjs --live",
     "test": "vitest run",

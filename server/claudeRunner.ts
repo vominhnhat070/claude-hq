@@ -38,6 +38,8 @@ export interface RunOptions {
   newSession?: boolean;
   /** Let the prompt agent rewrite the request first. On by default. */
   refine?: boolean;
+  /** Short text shown in the office instead of `prompt` (used when `prompt` is a long wrapper). */
+  label?: string;
 }
 
 interface InitMessage extends SdkMessage {
@@ -83,7 +85,7 @@ export class ClaudeRunner {
         prompt = buildPrompt({ prompt: optimized, skill: opts.skill });
         this.hooks.onRefined?.(opts.prompt, optimized);
       }
-      send(adapter.begin(opts.prompt));
+      send(adapter.begin(opts.label ?? opts.prompt));
 
       const stream = query({
         prompt,

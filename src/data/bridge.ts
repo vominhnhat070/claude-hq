@@ -55,7 +55,19 @@ async function post(cfg: BridgeConfig, path: string, body: unknown): Promise<{ o
   }
 }
 
-export const sendPrompt = (cfg: BridgeConfig, body: { prompt: string; skill?: string; cwd?: string; newSession?: boolean; refine?: boolean; files?: string[] }) =>
+export const sendPrompt = (
+  cfg: BridgeConfig,
+  body: {
+    prompt: string;
+    skill?: string;
+    cwd?: string;
+    newSession?: boolean;
+    refine?: boolean;
+    files?: string[];
+    /** Direct edit: the element the user clicked in the preview. */
+    repair?: { selector: string; html: string; file: string };
+  },
+) =>
   post(cfg, '/prompt', body);
 /** One round of the prompt workspace. The answer comes back as a `composed` message on the event stream. `files` are ids from uploadFile. */
 export const composePrompt = (cfg: BridgeConfig, body: { idea: string; current?: string; feedback?: string; cwd?: string; files?: string[] }) =>

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { DEFAULT_REPAIR_SKILL, REPAIR_LIMITS } from '../shared/repair';
 import { ROLE_INFO, ROLES, type Role } from '../shared/roles';
 import { answerPermission, composePrompt, connectBridge, interrupt, loadConfig, resetOffice, sendPrompt, setMode, uploadFile } from './data/bridge';
 import { OfficeStore } from './data/officeStore';
@@ -53,6 +54,12 @@ export function App() {
   const [previewKey, setPreviewKey] = useState(0);
   const [previewFile, setPreviewFile] = useState('index.html');
   const wasRunning = useRef(false);
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+  // Direct edit: pick an element in the preview, say how its look or effect should change, the Repair agent edits the source.
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<{ selector: string; html: string } | null>(null);
+  const [editText, setEditText] = useState('');
+  const [editSkill, setEditSkill] = useState('');
   const stageRef = useRef<Stage | null>(null);
   const [timeMode, setTimeMode] = useState<TimeMode>(savedTimeMode);
   const timeModeRef = useRef(timeMode);
@@ -102,6 +109,25 @@ export function App() {
     if (wasRunning.current && !running) setPreviewKey((k) => k + 1);
     wasRunning.current = running;
   }, [running]);
+
+  const tellFrame = useCallback((on: boolean) => frameRef.current?.contentWindow?.postMessage({ type: 'hq-pick', on }, '*'), []);
+
+  // The previewed page reports the element the user clicked. Only messages from our own iframe count.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; selector?: unknown; html?: unknown } | null;
+      if (!d || d.type !== 'hq-picked' || e.source !== frameRef.current?.contentWindow) return;
+      if (typeof d.selector !== 'string' || typeof d.html !== 'string') return;
+      setPicked({ selector: d.selector.slice(0, REPAIR_LIMITS.selector), html: d.html.slice(0, REPAIR_LIMITS.html) });
+      setPicking(false);
+      tellFrame(false);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [tellFrame]);
+
+  // A reloaded preview forgets pick mode; keep the button honest.
+  useEffect(() => setPicking(false), [previewKey, previewFile]);
 
   // Make room for the sheet: shrink the office canvas and let Pixi re-fit it.
   const open = sheet !== 'closed';
@@ -211,6 +237,31 @@ export function App() {
     if (next === 'live' && !window.confirm('Chuyển sang LIVE?\n\nClaude Code thật sẽ chạy bằng tài khoản của bạn và có thể tốn phí. Mỗi lần ghi file hoặc chạy lệnh vẫn hỏi bạn duyệt.')) return;
     const r = await setMode(cfg, next);
     if (!r.ok) setError(r.error ?? 'Không đổi được chế độ');
+  };
+
+  const togglePick = () => {
+    const next = !picking;
+    setPicking(next);
+    tellFrame(next);
+  };
+
+  /** Direct edit: the request is already precise, so it goes straight to the Repair agent (no prompt agent, no gathering). */
+  const sendEdit = async () => {
+    const text = editText.trim();
+    if (!picked || !text) return;
+    setError('');
+    const r = await sendPrompt(cfg, {
+      prompt: text,
+      skill: editSkill || undefined,
+      cwd: cwd || undefined,
+      refine: false,
+      repair: { selector: picked.selector, html: picked.html, file: previewFile.replace(/^\/+/, '').slice(0, REPAIR_LIMITS.file) },
+    });
+    if (!r.ok) setError(r.error ?? 'Không gửi được');
+    else {
+      setEditText('');
+      setPicked(null);
+    }
   };
 
   const decide = (allow: boolean) => {
@@ -344,9 +395,45 @@ export function App() {
               <input aria-label="File xem trước" name="previewFile" value={previewFile} onChange={(e) => setPreviewFile(e.target.value)} />
               <button type="button" onClick={() => setPreviewKey((k) => k + 1)}>Tải lại</button>
               <a href={previewUrl} target="_blank" rel="noopener noreferrer">Mở tab mới</a>
+              <button
+                type="button"
+                aria-pressed={picking}
+                disabled={!live || running || gathering}
+                title={live ? 'Bấm vào một phần tử trong trang để nhờ agent Repair chỉnh giao diện hoặc hiệu ứng của nó' : 'Chỉ dùng được ở chế độ LIVE'}
+                onClick={togglePick}
+              >
+                {picking ? 'Bấm vào trang…' : '✎ Sửa trực tiếp'}
+              </button>
             </div>
             <div className="path">{status?.cwd ?? ''}</div>
-            <iframe key={previewKey} src={previewUrl} title="Xem trước dự án" sandbox="allow-scripts allow-forms allow-popups" />
+            {picked && (
+              <form
+                className="editbox"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void sendEdit();
+                }}
+              >
+                <div className="muted" title={picked.html}>Đã chọn: <code>{picked.selector}</code></div>
+                <select aria-label="Skill chỉnh giao diện" name="editSkill" value={editSkill} onChange={(e) => setEditSkill(e.target.value)}>
+                  <option value="">Skill: {DEFAULT_REPAIR_SKILL} (mặc định)</option>
+                  {ROLE_INFO.designer.skills.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+                <div className="row">
+                  <input
+                    aria-label="Muốn chỉnh gì"
+                    name="editText"
+                    placeholder="Muốn chỉnh gì? Ví dụ: đổi nút này sang xanh, thêm hiệu ứng nổi khi rê chuột"
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    autoFocus
+                  />
+                  <button type="submit" disabled={!editText.trim() || running || gathering}>Sửa</button>
+                  <button type="button" className="ghost" onClick={() => setPicked(null)}>Bỏ chọn</button>
+                </div>
+              </form>
+            )}
+            <iframe ref={frameRef} key={previewKey} src={previewUrl} title="Xem trước dự án" sandbox="allow-scripts allow-forms allow-popups" />
           </div>
 
           {sheet === 'stats' && (
