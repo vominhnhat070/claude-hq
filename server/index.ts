@@ -64,6 +64,8 @@ const PromptBody = z.object({
   newSession: z.boolean().optional(),
   /** false = skip the prompt agent and send the request to the orchestrator as typed. */
   refine: z.boolean().optional(),
+  /** true = every tool the agents use is approved without asking. */
+  autoAllow: z.boolean().optional(),
   /** Ids of files uploaded with POST /upload; they travel with the request. */
   files: z.array(z.string().regex(/^[0-9a-f]{16}$/)).max(MAX_FILES).optional(),
   /** "Direct edit": the element the user clicked in the preview. The Repair agent changes its look or effect. */
@@ -160,6 +162,7 @@ function startRun(body: z.infer<typeof PromptBody>, res: http.ServerResponse): v
       skill: body.skill ?? (repair ? DEFAULT_REPAIR_SKILL : undefined),
       newSession: body.newSession,
       refine,
+      autoAllow: body.autoAllow === true,
     })
     .catch((err) => console.error('run failed:', err instanceof Error ? err.message : err))
     .finally(() => {

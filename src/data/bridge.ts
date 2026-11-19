@@ -63,6 +63,7 @@ export const sendPrompt = (
     cwd?: string;
     newSession?: boolean;
     refine?: boolean;
+    autoAllow?: boolean;
     files?: string[];
     /** Direct edit: the element the user clicked in the preview. */
     repair?: { selector: string; html: string; file: string };

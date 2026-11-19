@@ -44,6 +44,22 @@ export function App() {
   const [cwd, setCwd] = useState('');
   /** Let the prompt agent rewrite the request in detail before the orchestrator gets it. */
   const [refine, setRefine] = useState(true);
+  // "Auto-approve": agents never wait for Allow/Deny. On by default, remembered in this browser.
+  const [autoAllow, setAutoAllow] = useState(() => {
+    try {
+      return localStorage.getItem('hq-auto-allow') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const changeAutoAllow = (on: boolean) => {
+    setAutoAllow(on);
+    try {
+      localStorage.setItem('hq-auto-allow', on ? '1' : '0');
+    } catch {
+      /* storage blocked: the choice just is not remembered */
+    }
+  };
   /** The rewritten prompt whose card the user closed. */
   const [hideRefined, setHideRefined] = useState('');
   const [error, setError] = useState('');
@@ -211,7 +227,7 @@ export function App() {
     // The agents already in the office (live or demo) go back to their desks first; Skip puts them there at once.
     const stage = stageRef.current;
     if (stage && Object.keys(store.world.agents).length > 0) await gatherAgents(stage);
-    const r = await sendPrompt(cfg, { prompt: text, skill: skill || undefined, cwd: live && cwd ? cwd : undefined, refine: refineIt, ...(files.length > 0 ? { files } : {}) });
+    const r = await sendPrompt(cfg, { prompt: text, skill: skill || undefined, cwd: live && cwd ? cwd : undefined, refine: refineIt, autoAllow, ...(files.length > 0 ? { files } : {}) });
     if (!r.ok) setError(r.error ?? 'Không gửi được');
     return r.ok;
   };
@@ -234,7 +250,7 @@ export function App() {
   const switchMode = async () => {
     if (!status || running) return;
     const next = live ? 'demo' : 'live';
-    if (next === 'live' && !window.confirm('Chuyển sang LIVE?\n\nClaude Code thật sẽ chạy bằng tài khoản của bạn và có thể tốn phí. Mỗi lần ghi file hoặc chạy lệnh vẫn hỏi bạn duyệt.')) return;
+    if (next === 'live' && !window.confirm('Chuyển sang LIVE?\n\nClaude Code thật sẽ chạy bằng tài khoản của bạn và có thể tốn phí. Nếu ô "⚡ Tự duyệt" đang bật, agent ghi file và chạy lệnh mà không hỏi bạn.')) return;
     const r = await setMode(cfg, next);
     if (!r.ok) setError(r.error ?? 'Không đổi được chế độ');
   };
@@ -255,6 +271,7 @@ export function App() {
       skill: editSkill || undefined,
       cwd: cwd || undefined,
       refine: false,
+      autoAllow,
       repair: { selector: picked.selector, html: picked.html, file: previewFile.replace(/^\/+/, '').slice(0, REPAIR_LIMITS.file) },
     });
     if (!r.ok) setError(r.error ?? 'Không gửi được');
@@ -348,6 +365,10 @@ export function App() {
           <label className="toggle" title="Bật: agent Prompt viết lại yêu cầu cho chi tiết và đầy đủ, rồi mới chuyển cho Orchestrator. Tắt: gửi thẳng như bạn gõ.">
             <input type="checkbox" name="refine" checked={refine} onChange={(e) => setRefine(e.target.checked)} />
             ✨ Prompt
+          </label>
+          <label className="toggle" title="Bật: agent làm việc không hỏi, tự cho phép mọi thao tác ghi file và chạy lệnh trong thư mục dự án. Tắt: mỗi lần đều hỏi Cho phép / Từ chối.">
+            <input type="checkbox" name="autoAllow" checked={autoAllow} onChange={(e) => changeAutoAllow(e.target.checked)} />
+            ⚡ Tự duyệt
           </label>
         </div>
         {live && (

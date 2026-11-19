@@ -40,6 +40,8 @@ export interface RunOptions {
   refine?: boolean;
   /** Short text shown in the office instead of `prompt` (used when `prompt` is a long wrapper). */
   label?: string;
+  /** Approve every tool the agents use without asking (the user chose this for the run). */
+  autoAllow?: boolean;
 }
 
 interface InitMessage extends SdkMessage {
@@ -100,6 +102,8 @@ export class ClaudeRunner {
           abortController: ctl,
           ...(this.sessionId ? { resume: this.sessionId } : {}),
           canUseTool: async (tool, input, options) => {
+            // The user turned on "auto-approve" for this run: no question, no waiting.
+            if (opts.autoAllow) return { behavior: 'allow', updatedInput: input };
             const agentId = adapter.agentFor(options.toolUseID);
             const prompt: PermissionPrompt = {
               requestId: randomUUID(),
