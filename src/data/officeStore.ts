@@ -1,4 +1,5 @@
 import { transition } from '../../shared/agentMachine';
+import { CODE_LIMITS, type CodeEntry } from '../../shared/codeFeed';
 import type { AgentEvent } from '../../shared/events';
 import { createWorld, reduceWorld, type WorldState } from '../../shared/world';
 import type { HubStatus, PermissionPrompt, ServerMessage } from '../../server/hub';
@@ -49,6 +50,8 @@ export class OfficeStore {
   composed: { text: string; error?: string; n: number } | null = null;
   private composeCount = 0;
   prompts: PermissionPrompt[] = [];
+  /** The live code screen: files written or edited and commands run, oldest first. */
+  code: CodeEntry[] = [];
   /** The agent whose detail panel is open (picked by clicking it in the office or in the roster). */
   selectedId: string | null = null;
   /** Goes up on every change; React compares it to know when to redraw. */
@@ -106,6 +109,11 @@ export class OfficeStore {
       case 'composed':
         this.composed = { text: m.text, ...(m.error ? { error: m.error } : {}), n: ++this.composeCount };
         break;
+      case 'code': {
+        const next = [...this.code, { ...m.entry, agentId: this.alias.get(m.entry.agentId) ?? m.entry.agentId }];
+        this.code = next.length > CODE_LIMITS.entries ? next.slice(next.length - CODE_LIMITS.entries) : next;
+        break;
+      }
       case 'permission_prompt':
         this.prompts = [...this.prompts, { ...m.prompt, agentId: this.alias.get(m.prompt.agentId) ?? m.prompt.agentId }];
         break;
@@ -119,6 +127,7 @@ export class OfficeStore {
         this.refined = null;
         this.composed = null;
         this.prompts = [];
+        this.code = [];
         this.selectedId = null;
         this.custom.clear();
         this.alias.clear();

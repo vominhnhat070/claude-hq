@@ -191,6 +191,36 @@ button.allow:hover:not(:disabled) { background: color-mix(in srgb, var(--risk) 8
 .preview .editbox .row { display: flex; gap: 8px; align-items: center; }
 .preview .editbox .row input { flex: 1; min-width: 0; }
 .preview .editbox code { font-family: var(--font-mono); font-size: 12px; word-break: break-all; }
+/* Live code screen */
+.codescreen { display: flex; flex-direction: column; flex: 1; min-height: 0; background: #070a10; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.codescreen .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 12px; background: var(--raised); border-bottom: 1px solid var(--border); font-size: 13px; }
+.codescreen .bar .muted { margin-right: auto; }
+.codescreen .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.codescreen .dot.live { background: var(--green); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6); animation: codepulse 1.4s infinite; }
+@keyframes codepulse { 70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+@media (prefers-reduced-motion: reduce) { .codescreen .dot.live { animation: none; } }
+.codescreen .feed { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; font-family: var(--font-mono); font-size: 12.5px; }
+.codescreen .feed .muted { font-family: var(--font-ui); }
+.codescreen .step { border-left: 3px solid var(--primary); padding-left: 10px; }
+.codescreen .step.command { border-color: var(--orange); }
+.codescreen .step.edit { border-color: var(--yellow); }
+.codescreen .step.write { border-color: var(--green); }
+.codescreen .step.read { border-color: var(--border); opacity: 0.7; }
+.codescreen .step.delegate { border-color: var(--accent); }
+.codescreen .step.info { border-color: var(--green); }
+.codescreen .step.warn { border-color: var(--red); }
+.codescreen .step.warn .note { color: var(--red); }
+.codescreen header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-family: var(--font-ui); font-size: 12px; }
+.codescreen .who { font-weight: 700; color: #c4b5fd; }
+.codescreen .what { color: var(--muted); letter-spacing: 0.04em; }
+.codescreen .file { color: var(--ink); background: var(--raised); padding: 1px 6px; border-radius: 6px; }
+.codescreen .path { color: var(--muted); font-size: 11px; word-break: break-all; margin: 2px 0 4px; }
+.codescreen pre { margin: 4px 0 0; padding: 8px 10px; background: #0c1018; border-radius: 8px; max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.codescreen pre.cmd { color: #fde68a; }
+.codescreen pre.cmd .prompt { color: var(--orange); }
+.codescreen pre.del { color: var(--red); }
+.codescreen pre.add { color: var(--green); }
+.codescreen .note { color: var(--ink); font-family: var(--font-ui); font-size: 12.5px; margin-top: 2px; }
 .preview iframe { flex: 1; width: 100%; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
 body.has-preview .top, body.has-preview .dock { right: calc(var(--side) + 16px); }
 

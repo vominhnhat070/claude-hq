@@ -89,6 +89,8 @@ export class StreamAdapter {
   private owner = new Map<string, string>(); // other tool_use id -> agent id
   private lastKind = new Map<string, Kind>();
   private lastTs = 0;
+  /** The Orchestrator has already been shown as failed in this run. */
+  private mainFailed = false;
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -124,6 +126,7 @@ export class StreamAdapter {
     this.owner.clear();
     this.lastKind.clear();
     this.active = MAIN_ID;
+    this.mainFailed = false;
     const out: AgentEvent[] = [];
     if (prompter) this.running.add(PROMPT_ID);
     this.start(out, MAIN_ID, 'orchestrator', prompt.slice(0, 120));
@@ -132,6 +135,11 @@ export class StreamAdapter {
       this.end(out, PROMPT_ID, undefined, 'Đã viết lại prompt');
     }
     return out;
+  }
+
+  /** True while at least one sub agent (a team member) is working. The Orchestrator waits for them, so it is not acting then. */
+  hasSubAgents(): boolean {
+    return this.subs.size > 0;
   }
 
   /** Which character owns this tool call (falls back to whoever is active). */
@@ -155,6 +163,19 @@ export class StreamAdapter {
     } else if (msg.type === 'result') {
       this.finish(out, msg);
     }
+    return out;
+  }
+
+  /**
+   * The run ended with an error, but the Orchestrator may already have been marked done by an earlier result message
+   * (Claude Code sends one each time a background job finishes). Without this the error would vanish and the screen would
+   * look as if the run had succeeded. Does nothing when the Orchestrator already shows this error.
+   */
+  failRun(message: string): AgentEvent[] {
+    const out: AgentEvent[] = [];
+    if (this.mainFailed) return out;
+    if (!this.running.has(MAIN_ID)) this.start(out, MAIN_ID, 'orchestrator', 'Lượt chạy bị dừng giữa chừng');
+    this.end(out, MAIN_ID, message);
     return out;
   }
 
@@ -185,6 +206,7 @@ export class StreamAdapter {
 
   private end(out: AgentEvent[], id: string, error?: string, result?: string): void {
     if (!this.running.has(id)) return;
+    if (id === MAIN_ID && error !== undefined) this.mainFailed = true;
     this.running.delete(id);
     this.lastKind.delete(id);
     out.push(

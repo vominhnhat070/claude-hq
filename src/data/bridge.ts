@@ -6,7 +6,7 @@ export interface BridgeConfig {
   token: string;
 }
 
-const KINDS = ['agent', 'status', 'catalog', 'refined', 'composed', 'permission_prompt', 'permission_resolved', 'reset'] as const;
+const KINDS = ['agent', 'status', 'catalog', 'refined', 'composed', 'permission_prompt', 'permission_resolved', 'code', 'reset'] as const;
 
 export function loadConfig(): BridgeConfig {
   const params = new URLSearchParams(location.search);

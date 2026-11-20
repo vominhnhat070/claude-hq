@@ -7,6 +7,8 @@ import { z } from 'zod';
 import { MAX_FILES } from '../shared/attachments';
 import { Hub, type HubStatus, type ServerMessage } from './hub';
 import { PermissionBroker } from './permissions';
+import { isResumePrompt } from '../shared/resume';
+import { requiredAgents } from '../shared/roster';
 import { ClaudeRunner } from './claudeRunner';
 import { buildComposeScript, playDemo, playScript } from './demo';
 import { demoCompose, demoOptimized } from './refine';
@@ -44,6 +46,7 @@ const runner = new ClaudeRunner({
   onRefined: (original, optimized) => hub.publish({ kind: 'refined', original, optimized }),
   onComposed: (text, error) => hub.publish({ kind: 'composed', text: text ?? '', ...(error ? { error } : {}) }),
   onSession: publishStatus,
+  onCode: (entry) => hub.publish({ kind: 'code', entry }),
 });
 
 const DEMO_ASK_MS = 30_000;
@@ -163,6 +166,11 @@ function startRun(body: z.infer<typeof PromptBody>, res: http.ServerResponse): v
       newSession: body.newSession,
       refine,
       autoAllow: body.autoAllow === true,
+      // A direct edit is one small, precise change made by the Designer itself; every other task is led by the Orchestrator.
+      delegate: !repair,
+      // The team this request needs, judged from what the user typed; whoever never works gets one follow-up round.
+      // (A "continue" request only needs QA again: the others already worked in the stopped run.)
+      required: repair ? [] : isResumePrompt(body.prompt) ? ['hq-qa'] : requiredAgents(body.prompt),
     })
     .catch((err) => console.error('run failed:', err instanceof Error ? err.message : err))
     .finally(() => {

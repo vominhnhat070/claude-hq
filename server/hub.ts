@@ -1,3 +1,4 @@
+import { CODE_LIMITS, type CodeEntry } from '../shared/codeFeed';
 import type { AgentEvent } from '../shared/events';
 
 export interface PermissionPrompt {
@@ -28,6 +29,8 @@ export type ServerMessage =
   | { kind: 'refined'; original: string; optimized: string }
   /** The prompt workspace's latest round: the prompt text, or an error message when the prompt agent could not write one. */
   | { kind: 'composed'; text: string; error?: string }
+  /** A line of the live code screen (a file written or edited, or a command run). */
+  | { kind: 'code'; entry: CodeEntry }
   /** A fresh start: tabs must forget the old office. */
   | { kind: 'reset' };
 
@@ -41,6 +44,7 @@ export class Hub {
   private refined: ServerMessage | null = null;
   private composed: ServerMessage | null = null;
   private prompts = new Map<string, ServerMessage>();
+  private code: CodeEntry[] = [];
   private listeners = new Set<Listener>();
 
   constructor(private readonly cap = 5000) {}
@@ -63,6 +67,10 @@ export class Hub {
       case 'composed':
         this.composed = m;
         break;
+      case 'code':
+        this.code.push(m.entry);
+        if (this.code.length > CODE_LIMITS.entries) this.code.splice(0, this.code.length - CODE_LIMITS.entries);
+        break;
       case 'permission_prompt':
         this.prompts.set(m.prompt.requestId, m);
         break;
@@ -71,6 +79,7 @@ export class Hub {
         break;
       case 'reset':
         this.events = [];
+        this.code = [];
         this.refined = null;
         this.composed = null;
         this.prompts.clear();
@@ -91,6 +100,7 @@ export class Hub {
       ...(this.catalog ? [this.catalog] : []),
       ...(this.status ? [this.status] : []),
       ...this.events.map((event): ServerMessage => ({ kind: 'agent', event })),
+      ...this.code.map((entry): ServerMessage => ({ kind: 'code', entry })),
       ...(this.refined ? [this.refined] : []),
       ...(this.composed ? [this.composed] : []),
       ...this.prompts.values(),

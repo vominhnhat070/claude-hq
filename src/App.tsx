@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { DEFAULT_REPAIR_SKILL, REPAIR_LIMITS } from '../shared/repair';
+import { buildResumePrompt, interruptedRun } from '../shared/resume';
 import { ROLE_INFO, ROLES, type Role } from '../shared/roles';
 import { answerPermission, composePrompt, connectBridge, interrupt, loadConfig, resetOffice, sendPrompt, setMode, uploadFile } from './data/bridge';
 import { OfficeStore } from './data/officeStore';
 import { Stage, type TimeMode } from './scene/Stage';
 import { AgentPanel } from './ui/AgentPanel';
 import { Clearance } from './ui/Clearance';
+import { CodeScreen } from './ui/CodeScreen';
 import { PromptDesk } from './ui/PromptDesk';
 import { Roster } from './ui/Roster';
 import { StatsBoard } from './ui/StatsBoard';
@@ -13,8 +15,8 @@ import { Ticker } from './ui/Ticker';
 import { formatTokens } from './ui/insights';
 import { Wardrobe } from './ui/Wardrobe';
 
-/** The right-hand sheet shows one of five things at a time. */
-type Sheet = 'closed' | 'preview' | 'stats' | 'wardrobe' | 'prompt' | 'agent';
+/** The right-hand sheet shows one of six things at a time. */
+type Sheet = 'closed' | 'preview' | 'stats' | 'wardrobe' | 'prompt' | 'agent' | 'code';
 
 const TIME_MODES: TimeMode[] = ['day', 'night', 'auto'];
 const TIME_LABEL: Record<TimeMode, string> = { day: '☀ Ngày', night: '☾ Đêm', auto: '◐ Tự động' };
@@ -102,6 +104,9 @@ export function App() {
   const ask = store.prompts[0];
   const selected = store.selectedId ? store.world.agents[store.selectedId] : undefined;
   const skills = role === 'auto' ? [] : ROLE_INFO[role].skills;
+  // The last task sent from this page, kept so a stopped run can be continued.
+  const lastTask = useRef<{ text: string; cwd: string | undefined } | null>(null);
+  const canResume = live && !running && !gathering && lastTask.current !== null && interruptedRun(store.events);
   const nameOf = (id: string) => store.nameOf(id);
   const labelOf = (id: string) => {
     const a = store.world.agents[id];
@@ -123,6 +128,8 @@ export function App() {
   // Reload the preview each time Claude finishes a run, so new files show up.
   useEffect(() => {
     if (wasRunning.current && !running) setPreviewKey((k) => k + 1);
+    // A run just started: open the live code screen so the work can be watched (a sheet the user already opened stays).
+    if (!wasRunning.current && running && live) setSheet((s) => (s === 'closed' ? 'code' : s));
     wasRunning.current = running;
   }, [running]);
 
@@ -189,7 +196,7 @@ export function App() {
     if (!r.ok) setError(r.error ?? 'Không làm mới được');
   };
 
-  const toggle = (target: 'preview' | 'stats' | 'wardrobe' | 'prompt') => setSheet((s) => (s === target ? 'closed' : target));
+  const toggle = (target: 'preview' | 'stats' | 'wardrobe' | 'prompt' | 'code') => setSheet((s) => (s === target ? 'closed' : target));
   const closeSheet = () => {
     if (store.selectedId) store.select(null);
     setSheet('closed');
@@ -229,7 +236,17 @@ export function App() {
     if (stage && Object.keys(store.world.agents).length > 0) await gatherAgents(stage);
     const r = await sendPrompt(cfg, { prompt: text, skill: skill || undefined, cwd: live && cwd ? cwd : undefined, refine: refineIt, autoAllow, ...(files.length > 0 ? { files } : {}) });
     if (!r.ok) setError(r.error ?? 'Không gửi được');
+    else lastTask.current = { text, cwd: live && cwd ? cwd : undefined };
     return r.ok;
+  };
+
+  /** The run was stopped before it finished: continue from the files already on disk instead of starting over. */
+  const resume = async () => {
+    const t = lastTask.current;
+    if (!t || gathering || running) return;
+    setError('');
+    const r = await sendPrompt(cfg, { prompt: buildResumePrompt(t.text), cwd: t.cwd, refine: false, autoAllow });
+    if (!r.ok) setError(r.error ?? 'Không làm tiếp được');
   };
 
   const send = async () => {
@@ -310,6 +327,7 @@ export function App() {
           <button type="button" aria-pressed={sheet === 'stats'} onClick={() => toggle('stats')}>
             {sheet === 'stats' ? 'Ẩn thống kê' : 'Thống kê'}
           </button>
+          <button type="button" aria-pressed={sheet === 'code'} title="Xem agent đang viết code và chạy lệnh theo thời gian thực" onClick={() => toggle('code')}>Code</button>
           <button type="button" aria-pressed={sheet === 'wardrobe'} onClick={() => toggle('wardrobe')}>Agents</button>
           <button type="button" aria-pressed={sheet === 'prompt'} title="Soạn prompt cùng agent Prompt trước khi giao việc" onClick={() => toggle('prompt')}>Prompt</button>
           <button type="button" disabled={running || gathering} title={running ? 'Chờ lượt chạy hiện tại xong rồi mới làm mới được' : 'Xoá hết agent và bắt đầu lại từ đầu'} onClick={() => void resetAll()}>Làm mới</button>
@@ -390,7 +408,12 @@ export function App() {
           ) : running ? (
             <button type="button" className="danger" onClick={() => void interrupt(cfg)}>Dừng</button>
           ) : (
-            <button type="submit" disabled={!connected}>Gửi</button>
+            <>
+              {canResume && (
+                <button type="button" title="Lượt trước bị dừng giữa chừng. Làm tiếp từ các file đã có, không làm lại từ đầu." onClick={() => void resume()}>▶ Làm tiếp</button>
+              )}
+              <button type="submit" disabled={!connected}>Gửi</button>
+            </>
           )}
         </div>
       </form>
@@ -400,6 +423,7 @@ export function App() {
         <aside className="hud preview panel" aria-label="Bảng bên">
           <div className="tabs" role="tablist" aria-label="Chọn nội dung">
             <button type="button" role="tab" aria-selected={sheet === 'preview'} className="tab" onClick={() => setSheet('preview')}>Xem trước</button>
+            <button type="button" role="tab" aria-selected={sheet === 'code'} className="tab" onClick={() => setSheet('code')}>Code{store.code.length > 0 ? ` (${store.code.length})` : ''}</button>
             <button type="button" role="tab" aria-selected={sheet === 'stats'} className="tab" onClick={() => setSheet('stats')}>Thống kê</button>
             <button type="button" role="tab" aria-selected={sheet === 'wardrobe'} className="tab" onClick={() => setSheet('wardrobe')}>Agents</button>
             <button type="button" role="tab" aria-selected={sheet === 'prompt'} className="tab" onClick={() => setSheet('prompt')}>Prompt</button>
@@ -420,7 +444,7 @@ export function App() {
                 type="button"
                 aria-pressed={picking}
                 disabled={!live || running || gathering}
-                title={live ? 'Bấm vào một phần tử trong trang để nhờ agent Repair chỉnh giao diện hoặc hiệu ứng của nó' : 'Chỉ dùng được ở chế độ LIVE'}
+                title={live ? 'Bấm vào một phần tử trong trang để nhờ agent Designer chỉnh giao diện hoặc hiệu ứng của nó' : 'Chỉ dùng được ở chế độ LIVE'}
                 onClick={togglePick}
               >
                 {picking ? 'Bấm vào trang…' : '✎ Sửa trực tiếp'}
@@ -456,6 +480,12 @@ export function App() {
             )}
             <iframe ref={frameRef} key={previewKey} src={previewUrl} title="Xem trước dự án" sandbox="allow-scripts allow-forms allow-popups" />
           </div>
+
+          {sheet === 'code' && (
+            <div className="pane">
+              <CodeScreen entries={store.code} labelOf={labelOf} running={running} />
+            </div>
+          )}
 
           {sheet === 'stats' && (
             <div className="pane scroll">
