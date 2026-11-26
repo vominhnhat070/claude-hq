@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elv-planner.local/schemas/plan.schema.json",
+  "title": "Mặt bằng vector ELV Planner",
+  "description": "Mô tả mặt bằng công trình dạng vector. Đơn vị nội bộ: mm. Mọi giá trị tự điền bởi hệ thống phải có tên trường trong assumed_fields của đối tượng chứa nó.",
+  "type": "object",
+  "required": ["schema_version", "project", "floors"],
+  "additionalProperties": false,
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, y] tính bằng mm."
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 500,
+      "items": { "$ref": "#/$defs/point" }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "assumedFields": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 200,
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 },
+      "description": "Tên các trường được hệ thống tự điền (không đọc từ bản vẽ). Rỗng khi mọi giá trị đều đọc từ nguồn."
+    },
+    "roomType": {
+      "type": "string",
+      "enum": [
+        "phong_ngu", "wc", "phong_thay_do", "phong_khach", "bep", "hanh_lang",
+        "kho", "van_phong", "phong_hop", "thu_ngan", "trung_bay", "ngoai_troi",
+        "ky_thuat", "cau_thang", "cong_san", "khac"
+      ],
+      "description": "Mã loại phòng. Nhãn tiếng Việt nằm trong rules.json, mục room_types."
+    },
+    "room": {
+      "type": "object",
+      "required": ["id", "name", "type", "polygon", "area_m2", "confidence", "needs_confirmation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Tên hiển thị tiếng Việt có dấu, ví dụ 'Phòng ngủ 1'." },
+        "type": { "$ref": "#/$defs/roomType" },
+        "polygon": { "$ref": "#/$defs/polygon" },
+        "area_m2": { "type": "number", "minimum": 0 },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "needs_confirmation": { "type": "boolean" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "wall": {
+      "type": "object",
+      "required": ["id", "p1", "p2", "thickness_mm", "material", "confidence", "needs_confirmation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "p1": { "$ref": "#/$defs/point" },
+        "p2": { "$ref": "#/$defs/point" },
+        "thickness_mm": { "type": "number", "minimum": 50, "maximum": 600 },
+        "material": { "type": "string", "enum": ["gach", "be_tong", "vach_nhe"] },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "needs_confirmation": { "type": "boolean" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "opening": {
+      "type": "object",
+      "required": ["id", "kind", "wall_id", "center_mm", "width_mm", "role", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "type": "string", "enum": ["cua_di", "cua_so"] },
+        "wall_id": { "$ref": "#/$defs/id" },
+        "center_mm": { "$ref": "#/$defs/point", "description": "Tâm lỗ mở, nằm trên đường tâm của tường." },
+        "width_mm": { "type": "number", "minimum": 300, "maximum": 6000 },
+        "role": { "type": "string", "enum": ["chinh", "phu"], "description": "chinh: cửa chính, phu: cửa phụ." },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "dimension": {
+      "type": "object",
+      "required": ["id", "p1", "p2", "value_mm", "read", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "p1": { "$ref": "#/$defs/point" },
+        "p2": { "$ref": "#/$defs/point" },
+        "value_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "read": { "type": "boolean", "description": "true: số đo đọc từ bản vẽ. false: suy ra." },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "stair": {
+      "type": "object",
+      "required": ["id", "polygon", "direction_deg", "to_floor_id", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "polygon": { "$ref": "#/$defs/polygon" },
+        "direction_deg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "to_floor_id": { "$ref": "#/$defs/id" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "riser": {
+      "type": "object",
+      "description": "Trục đứng (giếng kỹ thuật, ống cáp). Khai báo một lần, liệt kê các tầng xuyên qua trong through_floor_ids.",
+      "required": ["id", "kind", "position_mm", "size_mm", "through_floor_ids", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "type": "string", "enum": ["gieng_ky_thuat", "truc_cap_dung", "ong_ky_thuat"] },
+        "position_mm": { "$ref": "#/$defs/point", "description": "Góc trên-trái của trục." },
+        "size_mm": { "$ref": "#/$defs/point", "description": "[rộng, sâu] của trục." },
+        "through_floor_ids": { "type": "array", "minItems": 1, "maxItems": 50, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "rack_candidate": {
+      "type": "object",
+      "required": ["id", "position_mm", "score", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "position_mm": { "$ref": "#/$defs/point" },
+        "room_id": { "type": ["string", "null"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 1, "description": "Điểm gợi ý vị trí rack." },
+        "note": { "type": "string" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "required": ["id", "name", "elevation_mm", "rooms", "walls"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Ví dụ 'Tầng 1'." },
+        "elevation_mm": { "type": "number", "description": "Cao độ sàn hoàn thiện so với cốt 0." },
+        "rooms": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/$defs/room" } },
+        "walls": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/wall" } },
+        "openings": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/opening" } },
+        "dimensions": { "type": "array", "maxItems": 5000, "items": { "$ref": "#/$defs/dimension" } },
+        "stairs": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/stair" } },
+        "risers": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/riser" } },
+        "rack_candidates": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/rack_candidate" } },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "project": {
+      "type": "object",
+      "required": ["id", "name", "unit", "ceiling_height_mm", "north_deg", "assumed_fields"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "unit": { "const": "mm" },
+        "ceiling_height_mm": {
+          "type": "number",
+          "minimum": 2000,
+          "maximum": 10000,
+          "description": "Cao trần. Mặc định 3000 mm, phải nằm trong assumed_fields nếu chưa đọc từ bản vẽ."
+        },
+        "north_deg": { "type": "number", "minimum": 0, "maximum": 360, "description": "Hướng Bắc, đo theo chiều kim đồng hồ từ trục +y." },
+        "address": { "type": "string" },
+        "source": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string", "enum": ["ban_ve_that", "mau_tu_tao"] },
+            "note": { "type": "string" }
+          }
+        },
+        "assumed_fields": { "$ref": "#/$defs/assumedFields" }
+      }
+    },
+    "floors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/floor" }
+    }
+  }
+}

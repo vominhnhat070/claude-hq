@@ -1,0 +1,22 @@
+# Caddy: HTTPS bằng chứng chỉ nội bộ (tls internal). Tên miền lấy từ DOMAIN (biến môi trường của container).
+# Máy người dùng cần tin CA nội bộ của Caddy, hoặc dùng chứng chỉ của công ty (đổi tls internal).
+
+{$DOMAIN} {
+	tls internal
+	encode zstd gzip
+
+	# Ghi đè (không nối thêm) X-Forwarded-For bằng IP TCP thật của người dùng ({remote_host}).
+	# Uvicorn chỉ tin header này khi kết nối đến từ IP cố định của Caddy (FORWARDED_ALLOW_IPS trong compose).
+	reverse_proxy app:8000 {
+		header_up X-Forwarded-For {remote_host}
+	}
+
+	header {
+		-Server
+	}
+
+	# Giới hạn kích thước request ở tầng proxy (ứng dụng cũng kiểm tra theo API_JSON_MAX_KB và UPLOAD_MAX_MB).
+	request_body {
+		max_size 30MB
+	}
+}

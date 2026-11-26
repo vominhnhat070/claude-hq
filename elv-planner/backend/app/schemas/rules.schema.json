@@ -1,0 +1,909 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elv-planner.local/schemas/rules.schema.json",
+  "title": "Cấu hình quy tắc ELV Planner",
+  "description": "Một file cấu hình quy tắc duy nhất (rules.json) cho camera, wifi, cáp, TIA, NVR, ổ cứng, PoE và vật tư. Mỗi tham số là một đối tượng gồm value, unit, source, note, assumed. assumed = true nghĩa là giá trị là giả định, chưa có số liệu kiểm chứng.",
+  "type": "object",
+  "required": [
+    "version",
+    "unit",
+    "room_types",
+    "camera",
+    "wifi",
+    "cable",
+    "tia",
+    "nvr",
+    "storage",
+    "poe",
+    "materials",
+    "rack",
+    "defaults"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "param": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "source",
+        "note",
+        "assumed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {},
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Nguồn: 'Yêu cầu dự án (brief)', tên tiêu chuẩn, hoặc 'giả định'."
+        },
+        "note": {
+          "type": "string"
+        },
+        "assumed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "number": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "integer": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "string": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "range": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": "object",
+              "required": [
+                "min",
+                "max"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "numberList": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "roomCodeList": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/param"
+        },
+        {
+          "properties": {
+            "value": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/roomCode"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "roomCode": {
+      "type": "string",
+      "enum": [
+        "phong_ngu",
+        "wc",
+        "phong_thay_do",
+        "phong_khach",
+        "bep",
+        "hanh_lang",
+        "kho",
+        "van_phong",
+        "phong_hop",
+        "thu_ngan",
+        "trung_bay",
+        "ngoai_troi",
+        "ky_thuat",
+        "cau_thang",
+        "cong_san",
+        "khac"
+      ]
+    },
+    "securityLevel": {
+      "type": "object",
+      "required": [
+        "thap",
+        "trung_binh",
+        "cao"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "thap": {
+          "$ref": "#/$defs/density"
+        },
+        "trung_binh": {
+          "$ref": "#/$defs/density"
+        },
+        "cao": {
+          "$ref": "#/$defs/density"
+        }
+      }
+    },
+    "density": {
+      "type": "object",
+      "required": [
+        "cameras_per_100m2",
+        "min_per_entrance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cameras_per_100m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_per_entrance": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "unit": {
+      "const": "mm"
+    },
+    "last_reviewed": {
+      "type": "string",
+      "format": "date"
+    },
+    "room_types": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/roomCode"
+          }
+        }
+      },
+      "$comment": "Nhãn tiếng Việt cho từng mã loại phòng. Phải phủ đủ mọi mã trong $defs/roomCode."
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "dome",
+        "body",
+        "forbidden_room_types",
+        "density_by_security_level",
+        "placement",
+        "room_roles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dome": {
+          "type": "object",
+          "required": [
+            "fov_deg",
+            "recognition_m"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fov_deg": {
+              "$ref": "#/$defs/number"
+            },
+            "recognition_m": {
+              "$ref": "#/$defs/range"
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "required": [
+            "fov_deg",
+            "range_m"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fov_deg": {
+              "$ref": "#/$defs/number"
+            },
+            "range_m": {
+              "$ref": "#/$defs/range"
+            }
+          }
+        },
+        "forbidden_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        },
+        "density_by_security_level": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/securityLevel"
+                }
+              }
+            }
+          ]
+        },
+        "placement": {
+          "type": "object",
+          "required": [
+            "wall_clearance_mm",
+            "corner_inset_mm",
+            "body_wall_inset_mm",
+            "outdoor_inset_mm",
+            "door_outside_offset_mm",
+            "target_zone_mm",
+            "min_device_spacing_mm",
+            "coverage_grid_mm",
+            "min_target_coverage_pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "wall_clearance_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "corner_inset_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "body_wall_inset_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "outdoor_inset_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "door_outside_offset_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "target_zone_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "min_device_spacing_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "coverage_grid_mm": {
+              "$ref": "#/$defs/number"
+            },
+            "min_target_coverage_pct": {
+              "$ref": "#/$defs/number"
+            }
+          }
+        },
+        "room_roles": {
+          "type": "object",
+          "required": [
+            "asset_room_types",
+            "corridor_room_types",
+            "dome_room_types"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "asset_room_types": {
+              "$ref": "#/$defs/roomCodeList"
+            },
+            "corridor_room_types": {
+              "$ref": "#/$defs/roomCodeList"
+            },
+            "dome_room_types": {
+              "$ref": "#/$defs/roomCodeList"
+            }
+          }
+        }
+      }
+    },
+    "wifi": {
+      "type": "object",
+      "required": [
+        "open_area",
+        "closed_room_ap_per_room",
+        "ap_spacing_m",
+        "coverage_radius_m",
+        "wall_attenuation_db",
+        "assumed_people_per_100m2",
+        "path_loss_exponent",
+        "coverage_grid_mm",
+        "closed_room_types",
+        "excluded_room_types",
+        "uncovered_warn_pct",
+        "coverage_target_pct",
+        "max_ap_per_floor",
+        "candidate_grid_mm",
+        "min_ap_gap_m",
+        "priority_room_types",
+        "corridor_room_types"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "open_area": {
+          "type": "object",
+          "required": [
+            "sqm_per_ap",
+            "users_per_ap"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sqm_per_ap": {
+              "$ref": "#/$defs/range"
+            },
+            "users_per_ap": {
+              "$ref": "#/$defs/range"
+            }
+          }
+        },
+        "closed_room_ap_per_room": {
+          "$ref": "#/$defs/integer"
+        },
+        "ap_spacing_m": {
+          "$ref": "#/$defs/range"
+        },
+        "coverage_radius_m": {
+          "$ref": "#/$defs/range"
+        },
+        "wall_attenuation_db": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "gach",
+                    "be_tong",
+                    "vach_nhe"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "assumed_people_per_100m2": {
+          "$ref": "#/$defs/number"
+        },
+        "path_loss_exponent": {
+          "$ref": "#/$defs/number"
+        },
+        "coverage_grid_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "closed_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        },
+        "excluded_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        },
+        "uncovered_warn_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "coverage_target_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "max_ap_per_floor": {
+          "$ref": "#/$defs/integer"
+        },
+        "candidate_grid_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "min_ap_gap_m": {
+          "$ref": "#/$defs/number"
+        },
+        "priority_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        },
+        "corridor_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        }
+      }
+    },
+    "cable": {
+      "type": "object",
+      "required": [
+        "vertical_slack_mm",
+        "rack_slack_mm",
+        "device_slack_mm",
+        "waste_pct",
+        "bin_length_m",
+        "device_drop_mm",
+        "cat6_outer_diameter_mm",
+        "lane_spacing_mm",
+        "route_penalty_mm",
+        "label_box_mm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "vertical_slack_mm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "dome",
+                    "ap",
+                    "camera_body"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "rack_slack_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "device_slack_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "waste_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "bin_length_m": {
+          "$ref": "#/$defs/number"
+        },
+        "device_drop_mm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "dome",
+                    "ap",
+                    "camera_body"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "cat6_outer_diameter_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "lane_spacing_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "route_penalty_mm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "wall",
+                    "label"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "label_box_mm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "char_width",
+                    "height",
+                    "min_width"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "tia": {
+      "type": "object",
+      "required": [
+        "max_channel_m",
+        "power_separation_mm",
+        "conduit_fill_pct",
+        "tray_fill_pct",
+        "warning_length_m",
+        "patch_cord_each_end_m",
+        "conduit_sizes_mm",
+        "tray_sizes_mm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_channel_m": {
+          "$ref": "#/$defs/number"
+        },
+        "power_separation_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "conduit_fill_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "tray_fill_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "warning_length_m": {
+          "$ref": "#/$defs/number"
+        },
+        "patch_cord_each_end_m": {
+          "$ref": "#/$defs/number"
+        },
+        "conduit_sizes_mm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "tray_sizes_mm": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "nvr": {
+      "type": "object",
+      "required": [
+        "channel_steps",
+        "spare_pct",
+        "multi_unit_channels"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "channel_steps": {
+          "$ref": "#/$defs/numberList"
+        },
+        "spare_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "multi_unit_channels": {
+          "$ref": "#/$defs/integer"
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "bitrate_mbps",
+        "retention_days",
+        "disk_sizes_tb",
+        "max_bays"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bitrate_mbps": {
+          "$ref": "#/$defs/number"
+        },
+        "retention_days": {
+          "$ref": "#/$defs/integer"
+        },
+        "disk_sizes_tb": {
+          "$ref": "#/$defs/numberList"
+        },
+        "max_bays": {
+          "$ref": "#/$defs/integer"
+        }
+      }
+    },
+    "poe": {
+      "type": "object",
+      "required": [
+        "standard",
+        "watts_per_device",
+        "switch_budget_pct",
+        "spare_pct"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "standard": {
+          "$ref": "#/$defs/string"
+        },
+        "watts_per_device": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "camera_dome",
+                    "camera_body",
+                    "ap"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "switch_budget_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "spare_pct": {
+          "$ref": "#/$defs/number"
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "required": [
+        "rj45_per_run",
+        "rj45_spare_pct",
+        "pvc_conduit_length_m",
+        "clip_spacing_m",
+        "switch_port_steps",
+        "patch_cords_per_run",
+        "corrugated_per_outdoor_cam_m",
+        "junction_box_every_m",
+        "rack_units"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rj45_per_run": {
+          "$ref": "#/$defs/integer"
+        },
+        "rj45_spare_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "pvc_conduit_length_m": {
+          "$ref": "#/$defs/number"
+        },
+        "clip_spacing_m": {
+          "$ref": "#/$defs/number"
+        },
+        "switch_port_steps": {
+          "$ref": "#/$defs/numberList"
+        },
+        "patch_cords_per_run": {
+          "$ref": "#/$defs/integer"
+        },
+        "corrugated_per_outdoor_cam_m": {
+          "$ref": "#/$defs/number"
+        },
+        "junction_box_every_m": {
+          "$ref": "#/$defs/number"
+        },
+        "rack_units": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "nvr_u",
+                    "switch_u",
+                    "patch_panel_u",
+                    "patch_panel_ports",
+                    "power_u",
+                    "spare_u"
+                  ],
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "rack": {
+      "type": "object",
+      "required": [
+        "preferred_room_types",
+        "excluded_room_types",
+        "floor_tolerance_pct",
+        "grid_step_mm",
+        "default_height_mm",
+        "cabinet_sizes_u"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "preferred_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        },
+        "excluded_room_types": {
+          "$ref": "#/$defs/roomCodeList"
+        },
+        "floor_tolerance_pct": {
+          "$ref": "#/$defs/number"
+        },
+        "grid_step_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "default_height_mm": {
+          "$ref": "#/$defs/number"
+        },
+        "cabinet_sizes_u": {
+          "$ref": "#/$defs/numberList"
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "required": [
+        "security_level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "security_level": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/param"
+            },
+            {
+              "properties": {
+                "value": {
+                  "enum": [
+                    "thap",
+                    "trung_binh",
+                    "cao"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

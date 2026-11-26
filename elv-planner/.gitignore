@@ -1,0 +1,46 @@
+# Bí mật và cấu hình thật: KHÔNG commit
+.env
+.env.*
+!.env.example
+
+# Dữ liệu chạy thật: CSDL, file tải lên, file xuất
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Khóa, chứng chỉ và bản sao lưu: không bao giờ commit
+*.pem
+*.key
+*.dump
+*.bak
+
+# Môi trường ảo và cache
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Hệ điều hành và IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Tệp tạm do kiểm thử sinh ra (DXF thử nghiệm, log chạy test)
+backend/tests/.tmp_*/
+backend/tests/.*_run.txt
+backend/tests/.full_run.txt
+
+# Tệp làm việc thủ công bị chép vào gốc dự án (không thuộc web)
+/demo_can_ho.ps1
+/demo_mat_bang.ps1
+/vat_tu_mang_camera.xlsx
+/ve-so-do-mat-bang-noi-that.skill

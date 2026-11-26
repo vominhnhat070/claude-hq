@@ -1,0 +1,92 @@
+# Khung triển khai: app (FastAPI + giao diện) và caddy (HTTPS nội bộ).
+# TRẠNG THÁI: cấu hình đã kiểm tra bằng văn bản (backend/tests/test_deploy_config.py), CHƯA chạy trên Docker.
+# Hướng dẫn, ghim digest image và cách kiểm chứng: DEPLOY.md.
+# Chạy: docker compose up -d --build. Trước khi chạy: tạo file .env từ .env.example, điền SECRET_KEY và DOMAIN.
+
+networks:
+  elvnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+
+services:
+  app:
+    build: .
+    image: elv-planner:0.1.0
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      DATABASE_URL: sqlite:////data/db/elv_planner.db
+      # Chỉ Caddy (IP cố định bên dưới) được tin header X-Forwarded-For. Không dùng "*".
+      FORWARDED_ALLOW_IPS: "172.30.10.10"
+      ENV: production
+    networks:
+      elvnet:
+        ipv4_address: 172.30.10.20
+    volumes:
+      - db:/data/db
+      - uploads:/data/uploads
+      - exports:/data/exports
+    expose:
+      - "8000"
+    restart: unless-stopped
+    mem_limit: 1g
+    pids_limit: 200
+    # Hệ tệp gốc chỉ đọc. Ghi được ở /data (volume) và /tmp (tmpfs).
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2
+    # Caddy không đọc toàn bộ .env: chỉ nhận đúng biến DOMAIN.
+    environment:
+      DOMAIN: ${DOMAIN:?Thiếu DOMAIN trong .env}
+    networks:
+      elvnet:
+        ipv4_address: 172.30.10.10
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 100
+    cap_drop:
+      - ALL
+    # Cần để bind cổng 80 và 443 khi đã bỏ hết quyền.
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    # Admin API của Caddy lắng nghe ở localhost:2019 (mặc định). Trả 200 khi Caddy đang chạy.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  db:
+  uploads:
+  exports:
+  caddy_data:
+  caddy_config:

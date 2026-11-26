@@ -1,0 +1,776 @@
+{
+  "$schema": "../schemas/rules.schema.json",
+  "version": "1.0.0",
+  "unit": "mm",
+  "last_reviewed": "2026-11-20",
+  "room_types": {
+    "value": {
+      "phong_ngu": "Phòng ngủ",
+      "wc": "WC",
+      "phong_thay_do": "Phòng thay đồ",
+      "phong_khach": "Phòng khách",
+      "bep": "Bếp",
+      "hanh_lang": "Hành lang",
+      "kho": "Kho",
+      "van_phong": "Văn phòng",
+      "phong_hop": "Phòng họp",
+      "thu_ngan": "Thu ngân",
+      "trung_bay": "Trưng bày",
+      "ngoai_troi": "Ngoài trời",
+      "ky_thuat": "Kỹ thuật",
+      "cau_thang": "Cầu thang",
+      "cong_san": "Cổng và sân",
+      "khac": "Khác"
+    },
+    "unit": "nhãn",
+    "source": "Yêu cầu dự án (brief)",
+    "note": "Mã loại phòng dùng trong plan.schema.json. Nhãn hiển thị trên giao diện.",
+    "assumed": false
+  },
+  "camera": {
+    "dome": {
+      "fov_deg": {
+        "value": 100,
+        "unit": "deg",
+        "source": "Yêu cầu dự án (brief)",
+        "note": "Góc nhìn camera dome.",
+        "assumed": false
+      },
+      "recognition_m": {
+        "value": {
+          "min": 6,
+          "max": 8
+        },
+        "unit": "m",
+        "source": "Yêu cầu dự án (brief)",
+        "note": "Khoảng cách nhận diện khuôn mặt của camera dome.",
+        "assumed": false
+      }
+    },
+    "body": {
+      "fov_deg": {
+        "value": 90,
+        "unit": "deg",
+        "source": "Yêu cầu dự án (brief)",
+        "note": "Góc nhìn camera thân.",
+        "assumed": false
+      },
+      "range_m": {
+        "value": {
+          "min": 6,
+          "max": 30
+        },
+        "unit": "m",
+        "source": "Yêu cầu dự án (brief)",
+        "note": "Tầm quan sát camera thân.",
+        "assumed": false
+      }
+    },
+    "forbidden_room_types": {
+      "value": [
+        "phong_ngu",
+        "wc",
+        "phong_thay_do"
+      ],
+      "unit": "mã loại phòng",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Không đặt camera trong các phòng này (riêng tư).",
+      "assumed": false
+    },
+    "density_by_security_level": {
+      "value": {
+        "thap": {
+          "cameras_per_100m2": 1,
+          "min_per_entrance": 1
+        },
+        "trung_binh": {
+          "cameras_per_100m2": 2,
+          "min_per_entrance": 1
+        },
+        "cao": {
+          "cameras_per_100m2": 3,
+          "min_per_entrance": 2
+        }
+      },
+      "unit": "camera/100 m², camera/cửa",
+      "source": "giả định",
+      "note": "Mật độ theo mức an ninh. Chưa có tiêu chuẩn nội bộ, cần xác nhận với đội an ninh.",
+      "assumed": true
+    },
+    "placement": {
+      "wall_clearance_mm": {
+        "value": 150,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Khoảng trống tối thiểu từ mép tường đến thiết bị (cộng nửa bề dày tường). Đặt trên hoặc trong tường bị cấm.",
+        "assumed": true
+      },
+      "corner_inset_mm": {
+        "value": 500,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Khoảng lùi của camera dome từ góc phòng theo đường chéo vào trong phòng.",
+        "assumed": true
+      },
+      "body_wall_inset_mm": {
+        "value": 300,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Khoảng lùi của camera thân gắn tường so với mặt tường trong phòng.",
+        "assumed": true
+      },
+      "outdoor_inset_mm": {
+        "value": 1000,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Khoảng lùi của camera ngoài trời vào trong khu quan sát, tránh sát mép.",
+        "assumed": true
+      },
+      "door_outside_offset_mm": {
+        "value": 1000,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Khoảng cách camera ngoài trời đặt ngoài cửa chính, theo pháp tuyến của tường.",
+        "assumed": true
+      },
+      "target_zone_mm": {
+        "value": 2000,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Bán kính vùng mục tiêu quanh cửa chính (phía trong) dùng để báo phần trăm phủ.",
+        "assumed": true
+      },
+      "min_device_spacing_mm": {
+        "value": 1000,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Hai thiết bị cùng loại cách nhau dưới ngưỡng này bị báo trùng vị trí.",
+        "assumed": true
+      },
+      "coverage_grid_mm": {
+        "value": 500,
+        "unit": "mm",
+        "source": "giả định",
+        "note": "Bước lưới khi lấy điểm mục tiêu để tính phần trăm phủ.",
+        "assumed": true
+      },
+      "min_target_coverage_pct": {
+        "value": 90,
+        "unit": "%",
+        "source": "giả định",
+        "note": "Phần trăm tối thiểu của lối vào chính và hành lang phải được camera nhìn thấy. Dưới ngưỡng thì báo cảnh báo.",
+        "assumed": true
+      }
+    },
+    "room_roles": {
+      "asset_room_types": {
+        "value": [
+          "thu_ngan",
+          "kho",
+          "trung_bay"
+        ],
+        "unit": "mã loại phòng",
+        "source": "giả định",
+        "note": "Khu có tài sản: camera thân ở góc xa cửa, nhìn về cửa.",
+        "assumed": true
+      },
+      "corridor_room_types": {
+        "value": [
+          "hanh_lang"
+        ],
+        "unit": "mã loại phòng",
+        "source": "giả định",
+        "note": "Hành lang: camera thân dọc theo chiều dài.",
+        "assumed": true
+      },
+      "dome_room_types": {
+        "value": [
+          "phong_khach",
+          "bep",
+          "van_phong",
+          "phong_hop",
+          "cau_thang"
+        ],
+        "unit": "mã loại phòng",
+        "source": "giả định",
+        "note": "Phòng chung: camera dome ở góc phòng, quay chéo vào tâm.",
+        "assumed": true
+      }
+    }
+  },
+  "wifi": {
+    "open_area": {
+      "sqm_per_ap": {
+        "value": {
+          "min": 100,
+          "max": 150
+        },
+        "unit": "m²/AP",
+        "source": "Yêu cầu dự án (brief)",
+        "note": "Khu mở: 1 AP cho mỗi 100 đến 150 m².",
+        "assumed": false
+      },
+      "users_per_ap": {
+        "value": {
+          "min": 25,
+          "max": 30
+        },
+        "unit": "user/AP",
+        "source": "Yêu cầu dự án (brief)",
+        "note": "Khu mở: 25 đến 30 người dùng mỗi AP.",
+        "assumed": false
+      }
+    },
+    "closed_room_ap_per_room": {
+      "value": 1,
+      "unit": "AP/phòng",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Phòng kín: 1 AP cho mỗi phòng.",
+      "assumed": false
+    },
+    "ap_spacing_m": {
+      "value": {
+        "min": 10,
+        "max": 15
+      },
+      "unit": "m",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Khoảng cách giữa các AP.",
+      "assumed": false
+    },
+    "coverage_radius_m": {
+      "value": {
+        "min": 8,
+        "max": 10
+      },
+      "unit": "m",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Bán kính phủ sóng hiệu dụng của một AP.",
+      "assumed": false
+    },
+    "wall_attenuation_db": {
+      "value": {
+        "gach": 10,
+        "be_tong": 15,
+        "vach_nhe": 4,
+        "kinh": 3,
+        "cua_go": 3
+      },
+      "unit": "dB",
+      "source": "giả định",
+      "note": "Suy hao tín hiệu qua tường, giá trị tham khảo điển hình. Cần đo thực tế khi triển khai.",
+      "assumed": true
+    },
+    "assumed_people_per_100m2": {
+      "value": 8,
+      "unit": "người/100 m²",
+      "source": "giả định",
+      "note": "Số người dùng ước tính khi biểu mẫu không có số người. Chỉ dùng khi wifi_users bỏ trống.",
+      "assumed": true
+    },
+    "path_loss_exponent": {
+      "value": 3.5,
+      "unit": "không thứ nguyên",
+      "source": "giả định",
+      "note": "Số mũ suy hao đường truyền trong nhà. Bán kính hiệu dụng qua tường = bán kính x 10^(-dB / (10 x số mũ)).",
+      "assumed": true
+    },
+    "coverage_grid_mm": {
+      "value": 500,
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Bước lưới khi kiểm tra vùng chưa phủ sóng.",
+      "assumed": true
+    },
+    "closed_room_types": {
+      "value": [
+        "phong_hop",
+        "van_phong"
+      ],
+      "unit": "mã loại phòng",
+      "source": "giả định",
+      "note": "Phòng kín (họp, làm việc): mỗi phòng một AP.",
+      "assumed": true
+    },
+    "excluded_room_types": {
+      "value": [
+        "wc",
+        "ky_thuat",
+        "ngoai_troi",
+        "cong_san"
+      ],
+      "unit": "mã loại phòng",
+      "source": "giả định",
+      "note": "Không cấp AP riêng và không cần phủ sóng (WC, kỹ thuật, ngoài trời).",
+      "assumed": true
+    },
+    "uncovered_warn_pct": {
+      "value": 10,
+      "unit": "%",
+      "source": "giả định",
+      "note": "Tỷ lệ diện tích khu mở chưa phủ sóng tối đa trước khi báo cảnh báo.",
+      "assumed": true
+    },
+    "coverage_target_pct": {
+      "value": 95,
+      "unit": "%",
+      "source": "giả định",
+      "note": "Tỷ lệ điểm kiểm tra trong phòng cần sóng phải được phủ. Đạt ngưỡng thì ngừng thêm AP bổ sung.",
+      "assumed": true
+    },
+    "max_ap_per_floor": {
+      "value": 8,
+      "unit": "AP/tầng",
+      "source": "giả định",
+      "note": "Trần tổng số AP trên một tầng (kể cả AP phòng kín). AP bổ sung không đẩy tổng số vượt trần này.",
+      "assumed": true
+    },
+    "candidate_grid_mm": {
+      "value": 1000,
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Bước lưới các vị trí ứng viên đặt AP bổ sung trên trần. Lớn hơn coverage_grid_mm để giữ thời gian tính hợp lý.",
+      "assumed": true
+    },
+    "min_ap_gap_m": {
+      "value": 5,
+      "unit": "m",
+      "source": "giả định",
+      "note": "Khoảng cách tối thiểu giữa hai AP bổ sung. Thấp hơn ap_spacing_m (10 m, brief) vì nhà ở 95 m² không đủ chỗ cho ứng viên cách AP giữa nhà 10 m. Cần xác nhận khi triển khai.",
+      "assumed": true
+    },
+    "priority_room_types": {
+      "value": [
+        "phong_ngu"
+      ],
+      "unit": "mã loại phòng",
+      "source": "giả định",
+      "note": "Phòng cần sóng ưu tiên: AP bổ sung cho vùng chưa phủ ở đây được chọn từ hành lang trước.",
+      "assumed": true
+    },
+    "corridor_room_types": {
+      "value": [
+        "hanh_lang"
+      ],
+      "unit": "mã loại phòng",
+      "source": "giả định",
+      "note": "Hành lang: vị trí ưu tiên đặt AP bổ sung để phủ phòng ngủ qua cửa.",
+      "assumed": true
+    }
+  },
+  "cable": {
+    "vertical_slack_mm": {
+      "value": {
+        "dome": 300,
+        "ap": 300,
+        "camera_body": 600
+      },
+      "unit": "mm",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Đoạn cáp dự phòng lên/xuống tại thiết bị: dome và AP 300 mm, camera thân 600 mm.",
+      "assumed": false
+    },
+    "rack_slack_mm": {
+      "value": 3000,
+      "unit": "mm",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Cáp dự phòng tại rack.",
+      "assumed": false
+    },
+    "device_slack_mm": {
+      "value": 500,
+      "unit": "mm",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Cáp dự phòng tại thiết bị.",
+      "assumed": false
+    },
+    "waste_pct": {
+      "value": 10,
+      "unit": "%",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Hao hụt cáp khi cắt và thi công.",
+      "assumed": false
+    },
+    "bin_length_m": {
+      "value": 305,
+      "unit": "m",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Chiều dài một thùng cáp Cat6.",
+      "assumed": false
+    },
+    "device_drop_mm": {
+      "value": {
+        "dome": 300,
+        "ap": 300,
+        "camera_body": 600
+      },
+      "unit": "mm",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Khoảng từ trần xuống thiết bị (dome và AP 0,3 m, camera thân 0,6 m). Dùng cho đoạn lên/xuống.",
+      "assumed": false
+    },
+    "cat6_outer_diameter_mm": {
+      "value": 6.0,
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Đường kính ngoài cáp Cat6 UTP, số tham khảo. Thay bằng datasheet của cáp thực tế.",
+      "assumed": true
+    },
+    "lane_spacing_mm": {
+      "value": 150,
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Khoảng cách giữa các làn song song khi nhiều tuyến chạy chung một đoạn trục chính.",
+      "assumed": true
+    },
+    "route_penalty_mm": {
+      "value": {
+        "wall": 3000,
+        "label": 1500
+      },
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Chi phí phạt khi tuyến xuyên tường không qua cửa đi (phải khoan lỗ) hoặc đi qua nhãn tên phòng. Chỉ dùng để chọn đường, không cộng vào chiều dài.",
+      "assumed": true
+    },
+    "label_box_mm": {
+      "value": {
+        "char_width": 200,
+        "height": 300,
+        "min_width": 1000
+      },
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Kích thước hộp ước tính của nhãn tên phòng trên bản vẽ 1:100 (để phát hiện tuyến đè lên chữ).",
+      "assumed": true
+    }
+  },
+  "tia": {
+    "max_channel_m": {
+      "value": 90,
+      "unit": "m",
+      "source": "TIA-568 (kênh ngang tối đa 90 m); yêu cầu dự án (brief)",
+      "note": "Chiều dài tối đa một tuyến cáp ngang, tính từ rack đến thiết bị.",
+      "assumed": false
+    },
+    "power_separation_mm": {
+      "value": 200,
+      "unit": "mm",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Khoảng tách tối thiểu giữa cáp mạng và cáp điện.",
+      "assumed": false
+    },
+    "conduit_fill_pct": {
+      "value": 40,
+      "unit": "%",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Tỷ lệ lấp đầy tối đa của ống luồn cáp.",
+      "assumed": false
+    },
+    "tray_fill_pct": {
+      "value": 50,
+      "unit": "%",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Tỷ lệ lấp đầy tối đa của máng cáp.",
+      "assumed": false
+    },
+    "warning_length_m": {
+      "value": 80,
+      "unit": "m",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Cảnh báo vàng khi tổng chiều dài tuyến đạt ngưỡng này (chưa vượt 90 m).",
+      "assumed": false
+    },
+    "patch_cord_each_end_m": {
+      "value": 5,
+      "unit": "m",
+      "source": "giả định",
+      "note": "Chiều dài dây nhảy mỗi đầu, dùng để ước tính channel = permanent link + 2 dây nhảy.",
+      "assumed": true
+    },
+    "conduit_sizes_mm": {
+      "value": {
+        "D16": 12.5,
+        "D20": 16.0,
+        "D25": 20.0
+      },
+      "unit": "mm (lòng trong)",
+      "source": "giả định",
+      "note": "Cỡ ống luồn PVC và đường kính lòng trong ước tính. Thay bằng số trong catalogue ống.",
+      "assumed": true
+    },
+    "tray_sizes_mm": {
+      "value": [
+        [
+          100,
+          50
+        ],
+        [
+          200,
+          50
+        ],
+        [
+          300,
+          50
+        ],
+        [
+          400,
+          50
+        ]
+      ],
+      "unit": "mm (rộng x cao)",
+      "source": "giả định",
+      "note": "Các cỡ máng cáp có sẵn, kiểm tra lấp đầy <= tray_fill_pct.",
+      "assumed": true
+    }
+  },
+  "nvr": {
+    "channel_steps": {
+      "value": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "unit": "kênh",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Các bậc số kênh NVR có sẵn. Chọn bậc nhỏ nhất đủ chứa số camera cộng dự phòng.",
+      "assumed": false
+    },
+    "spare_pct": {
+      "value": 20,
+      "unit": "%",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Dự phòng kênh NVR.",
+      "assumed": false
+    },
+    "multi_unit_channels": {
+      "value": 32,
+      "unit": "kênh",
+      "source": "giả định",
+      "note": "Số kênh tối đa một đầu NVR. Vượt quá thì dùng nhiều đầu, mỗi đầu 32 kênh.",
+      "assumed": true
+    }
+  },
+  "storage": {
+    "bitrate_mbps": {
+      "value": 4,
+      "unit": "Mbps",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Bitrate trung bình mỗi kênh. Dung lượng mỗi kênh mỗi ngày = 4 Mbps x 86400 s / 8 = 43,2 GB. Chưa tính hệ số nén thực tế.",
+      "assumed": false
+    },
+    "retention_days": {
+      "value": 30,
+      "unit": "ngày",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Số ngày lưu hình mặc định.",
+      "assumed": false
+    },
+    "disk_sizes_tb": {
+      "value": [
+        1,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16
+      ],
+      "unit": "TB",
+      "source": "giả định",
+      "note": "Các dung lượng ổ cứng thương mại có sẵn (TB thập phân). Chọn dung lượng làm số ổ ít nhất trong số khay.",
+      "assumed": true
+    },
+    "max_bays": {
+      "value": 8,
+      "unit": "khay",
+      "source": "giả định",
+      "note": "Số khay ổ cứng tối đa một NVR. Vượt quá thì tăng dung lượng ổ.",
+      "assumed": true
+    }
+  },
+  "poe": {
+    "standard": {
+      "value": "IEEE 802.3at",
+      "unit": "chuẩn",
+      "source": "giả định",
+      "note": "Chuẩn PoE mặc định, đủ công suất cho dome và AP. Cần xác nhận theo thiết bị cụ thể.",
+      "assumed": true
+    },
+    "watts_per_device": {
+      "value": {
+        "camera_dome": 12,
+        "camera_body": 15,
+        "ap": 15
+      },
+      "unit": "W",
+      "source": "giả định",
+      "note": "Công suất PoE ước tính mỗi thiết bị. Thay bằng số trong datasheet khi chọn model.",
+      "assumed": true
+    },
+    "switch_budget_pct": {
+      "value": 80,
+      "unit": "%",
+      "source": "giả định",
+      "note": "Ngưỡng tải công suất PoE tối đa của switch so với tổng công suất danh định.",
+      "assumed": true
+    },
+    "spare_pct": {
+      "value": 20,
+      "unit": "%",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Dự phòng công suất PoE.",
+      "assumed": false
+    }
+  },
+  "materials": {
+    "rj45_per_run": {
+      "value": 2,
+      "unit": "đầu/tuyến",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Mỗi tuyến cáp cần 2 đầu RJ45 (đầu rack và đầu thiết bị).",
+      "assumed": false
+    },
+    "rj45_spare_pct": {
+      "value": 20,
+      "unit": "%",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Dự phòng đầu RJ45.",
+      "assumed": false
+    },
+    "pvc_conduit_length_m": {
+      "value": 2.9,
+      "unit": "m/cây",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Chiều dài một cây ống PVC.",
+      "assumed": false
+    },
+    "clip_spacing_m": {
+      "value": 0.8,
+      "unit": "m",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Khoảng cách giữa các kẹp cố định cáp.",
+      "assumed": false
+    },
+    "switch_port_steps": {
+      "value": [
+        8,
+        16,
+        24,
+        48
+      ],
+      "unit": "cổng",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Các cỡ switch PoE thương mại.",
+      "assumed": false
+    },
+    "patch_cords_per_run": {
+      "value": 1,
+      "unit": "dây/tuyến",
+      "source": "giả định",
+      "note": "1: chỉ dây nhảy phía tủ rack. 2: cả hai đầu (khi thiết bị có ổ cắm RJ45 riêng).",
+      "assumed": true
+    },
+    "corrugated_per_outdoor_cam_m": {
+      "value": 5,
+      "unit": "m/camera",
+      "source": "giả định",
+      "note": "Ruột gà bảo vệ dây cho camera ngoài trời, số mét mỗi camera.",
+      "assumed": true
+    },
+    "junction_box_every_m": {
+      "value": 30,
+      "unit": "m",
+      "source": "giả định",
+      "note": "Cứ mỗi bao nhiêu mét ống thì cần một hộp nối.",
+      "assumed": true
+    },
+    "rack_units": {
+      "value": {
+        "nvr_u": 2,
+        "switch_u": 1,
+        "patch_panel_u": 1,
+        "patch_panel_ports": 24,
+        "power_u": 1,
+        "spare_u": 2
+      },
+      "unit": "U",
+      "source": "giả định",
+      "note": "Ước tính số U cho tủ rack theo thiết bị.",
+      "assumed": true
+    }
+  },
+  "rack": {
+    "preferred_room_types": {
+      "value": [
+        "kho",
+        "ky_thuat",
+        "cau_thang"
+      ],
+      "unit": "mã loại phòng",
+      "source": "Yêu cầu dự án (brief)",
+      "note": "Vị trí rack ưu tiên: kho, hốc kỹ thuật, gầm cầu thang.",
+      "assumed": false
+    },
+    "excluded_room_types": {
+      "value": [
+        "phong_ngu",
+        "wc",
+        "phong_thay_do"
+      ],
+      "unit": "mã loại phòng",
+      "source": "giả định",
+      "note": "Không đặt rack trong phòng riêng tư.",
+      "assumed": true
+    },
+    "floor_tolerance_pct": {
+      "value": 10,
+      "unit": "%",
+      "source": "giả định",
+      "note": "Nếu tầng thấp nhất có tổng chiều dài dây không quá phương án tốt nhất này cộng tỉ lệ này thì chọn tầng thấp nhất.",
+      "assumed": true
+    },
+    "grid_step_mm": {
+      "value": 500,
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Bước lưới khi tìm vị trí rack giữa các phòng ứng viên.",
+      "assumed": true
+    },
+    "default_height_mm": {
+      "value": 1800,
+      "unit": "mm",
+      "source": "giả định",
+      "note": "Chiều cao tủ rack đặt sàn mặc định, dùng để tính đoạn lên từ tủ tới trần.",
+      "assumed": true
+    },
+    "cabinet_sizes_u": {
+      "value": [
+        6,
+        9,
+        12,
+        15,
+        18,
+        22,
+        27,
+        42
+      ],
+      "unit": "U",
+      "source": "giả định",
+      "note": "Các cỡ tủ rack thương mại, chọn cỡ nhỏ nhất đủ U.",
+      "assumed": true
+    }
+  },
+  "defaults": {
+    "security_level": {
+      "value": "trung_binh",
+      "unit": "mức",
+      "source": "giả định",
+      "note": "Mức an ninh khi biểu mẫu chưa có. Luôn ghi assumed.",
+      "assumed": true
+    }
+  }
+}

@@ -1,0 +1,6130 @@
+{
+  "schema_version": "1.0",
+  "plan_ref": "PRJ-SHOWROOM-2T",
+  "form_inputs": {
+    "building_type": {
+      "value": "showroom",
+      "assumed": false
+    },
+    "security_level": {
+      "value": "trung_binh",
+      "assumed": true
+    },
+    "outdoor_observe_areas": {
+      "value": [],
+      "assumed": true
+    },
+    "wifi_users": {
+      "value": 20,
+      "assumed": true
+    },
+    "ceiling_height_mm": {
+      "value": 3000,
+      "assumed": true
+    },
+    "rack_location": {
+      "value": null,
+      "assumed": true
+    },
+    "retention_days": {
+      "value": 30,
+      "assumed": true
+    }
+  },
+  "devices": [
+    {
+      "id": "CAM-D01",
+      "code": "CAM-D01",
+      "type": "camera_dome",
+      "floor_id": "F1",
+      "room_id": "T1-TB1",
+      "room_name": "Khu trưng bày 1",
+      "x": 4500.0,
+      "y": 500.0,
+      "direction_deg": 101.3,
+      "reason": "Hướng về cửa chính F1-O01 ở Khu trưng bày 1: góc phòng gần cửa, quay vào cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 101.3
+      }
+    },
+    {
+      "id": "CAM-D02",
+      "code": "CAM-D02",
+      "type": "camera_dome",
+      "floor_id": "F1",
+      "room_id": "T1-KT",
+      "room_name": "Phòng kỹ thuật",
+      "x": 3500.0,
+      "y": 11500.0,
+      "direction_deg": 288.4,
+      "reason": "Hướng về cửa phụ F1-O15 ở Phòng kỹ thuật: góc phòng gần cửa, quay vào cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 288.4
+      }
+    },
+    {
+      "id": "CAM-B01",
+      "code": "CAM-B01",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-HL",
+      "room_name": "Hành lang",
+      "x": 15000.0,
+      "y": 9300.0,
+      "direction_deg": 0.0,
+      "reason": "Hành lang Hành lang: camera thân dọc theo chiều dài, quan sát cả hành lang.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 0.0
+      }
+    },
+    {
+      "id": "CAM-B02",
+      "code": "CAM-B02",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-TN",
+      "room_name": "Thu ngân",
+      "x": 300.0,
+      "y": 300.0,
+      "direction_deg": 72.0,
+      "reason": "Thu ngân Thu ngân: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 72.0
+      }
+    },
+    {
+      "id": "CAM-B03",
+      "code": "CAM-B03",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-KN",
+      "room_name": "Kho nhỏ",
+      "x": 300.0,
+      "y": 3300.0,
+      "direction_deg": 72.0,
+      "reason": "Kho Kho nhỏ: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 72.0
+      }
+    },
+    {
+      "id": "CAM-B04",
+      "code": "CAM-B04",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-TB1",
+      "room_name": "Khu trưng bày 1",
+      "x": 11700.0,
+      "y": 5700.0,
+      "direction_deg": 219.5,
+      "reason": "Trưng bày Khu trưng bày 1: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 219.5
+      }
+    },
+    {
+      "id": "CAM-B05",
+      "code": "CAM-B05",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-TB2",
+      "room_name": "Khu trưng bày 2",
+      "x": 15700.0,
+      "y": 300.0,
+      "direction_deg": 306.1,
+      "reason": "Trưng bày Khu trưng bày 2: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 306.1
+      }
+    },
+    {
+      "id": "CAM-B06",
+      "code": "CAM-B06",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-TB3",
+      "room_name": "Khu trưng bày 3",
+      "x": 11700.0,
+      "y": 11700.0,
+      "direction_deg": 241.4,
+      "reason": "Trưng bày Khu trưng bày 3: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 241.4
+      }
+    },
+    {
+      "id": "CAM-B07",
+      "code": "CAM-B07",
+      "type": "camera_body",
+      "floor_id": "F1",
+      "room_id": "T1-KH",
+      "room_name": "Kho hàng",
+      "x": 15700.0,
+      "y": 6300.0,
+      "direction_deg": 288.0,
+      "reason": "Kho Kho hàng: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 288.0
+      }
+    },
+    {
+      "id": "CAM-D03",
+      "code": "CAM-D03",
+      "type": "camera_dome",
+      "floor_id": "F1",
+      "room_id": "T1-CT",
+      "room_name": "Cầu thang",
+      "x": 500.0,
+      "y": 6500.0,
+      "direction_deg": 56.3,
+      "reason": "Cầu thang: camera dome ở góc phòng, quay chéo vào tâm phòng.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 56.3
+      }
+    },
+    {
+      "id": "CAM-B08",
+      "code": "CAM-B08",
+      "type": "camera_body",
+      "floor_id": "F2",
+      "room_id": "T2-HL",
+      "room_name": "Hành lang",
+      "x": 4300.0,
+      "y": 7500.0,
+      "direction_deg": 90.0,
+      "reason": "Hành lang Hành lang: camera thân dọc theo chiều dài, quan sát cả hành lang.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 90.0
+      }
+    },
+    {
+      "id": "CAM-B09",
+      "code": "CAM-B09",
+      "type": "camera_body",
+      "floor_id": "F2",
+      "room_id": "T2-KHO",
+      "room_name": "Kho",
+      "x": 9700.0,
+      "y": 11700.0,
+      "direction_deg": 225.0,
+      "reason": "Kho Kho: khu có tài sản, camera thân ở góc xa cửa, nhìn về cửa.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 90.0,
+        "range_mm": 30000.0,
+        "dir_deg": 225.0
+      }
+    },
+    {
+      "id": "CAM-D04",
+      "code": "CAM-D04",
+      "type": "camera_dome",
+      "floor_id": "F2",
+      "room_id": "T2-PH",
+      "room_name": "Phòng họp",
+      "x": 500.0,
+      "y": 500.0,
+      "direction_deg": 45.0,
+      "reason": "Phòng họp: camera dome ở góc phòng, quay chéo vào tâm phòng.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 45.0
+      }
+    },
+    {
+      "id": "CAM-D05",
+      "code": "CAM-D05",
+      "type": "camera_dome",
+      "floor_id": "F2",
+      "room_id": "T2-VP1",
+      "room_name": "Văn phòng 1",
+      "x": 6500.0,
+      "y": 500.0,
+      "direction_deg": 45.0,
+      "reason": "Văn phòng 1: camera dome ở góc phòng, quay chéo vào tâm phòng.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 45.0
+      }
+    },
+    {
+      "id": "CAM-D06",
+      "code": "CAM-D06",
+      "type": "camera_dome",
+      "floor_id": "F2",
+      "room_id": "T2-VP2",
+      "room_name": "Văn phòng 2",
+      "x": 12500.0,
+      "y": 500.0,
+      "direction_deg": 31.0,
+      "reason": "Văn phòng 2: camera dome ở góc phòng, quay chéo vào tâm phòng.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 31.0
+      }
+    },
+    {
+      "id": "CAM-D07",
+      "code": "CAM-D07",
+      "type": "camera_dome",
+      "floor_id": "F2",
+      "room_id": "T2-CT",
+      "room_name": "Cầu thang",
+      "x": 500.0,
+      "y": 6500.0,
+      "direction_deg": 56.3,
+      "reason": "Cầu thang: camera dome ở góc phòng, quay chéo vào tâm phòng.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 56.3
+      }
+    },
+    {
+      "id": "CAM-D08",
+      "code": "CAM-D08",
+      "type": "camera_dome",
+      "floor_id": "F2",
+      "room_id": "T2-VP3",
+      "room_name": "Văn phòng 3",
+      "x": 10500.0,
+      "y": 9500.0,
+      "direction_deg": 68.2,
+      "reason": "Văn phòng 3: camera dome ở góc phòng, quay chéo vào tâm phòng.",
+      "locked": false,
+      "assumed": true,
+      "fov": {
+        "angle_deg": 100.0,
+        "range_mm": 6000.0,
+        "dir_deg": 68.2
+      }
+    },
+    {
+      "id": "AP-01",
+      "code": "AP-01",
+      "type": "ap",
+      "floor_id": "F1",
+      "room_id": "T1-TB1",
+      "room_name": "Khu trưng bày 1",
+      "x": 8500.0,
+      "y": 5500.0,
+      "direction_deg": 0.0,
+      "reason": "Khu mở: AP gắn trần, phân bố đều theo diện tích và số người dùng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-02",
+      "code": "AP-02",
+      "type": "ap",
+      "floor_id": "F1",
+      "room_id": "T1-TN",
+      "room_name": "Thu ngân",
+      "x": 500.0,
+      "y": 500.0,
+      "direction_deg": 0.0,
+      "reason": "Khu mở: AP gắn trần, phân bố đều theo diện tích và số người dùng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-03",
+      "code": "AP-03",
+      "type": "ap",
+      "floor_id": "F1",
+      "room_id": "T1-TB2",
+      "room_name": "Khu trưng bày 2",
+      "x": 14000.0,
+      "y": 5000.0,
+      "direction_deg": 0.0,
+      "reason": "Bổ sung để phủ phòng Khu trưng bày 2 vì tường làm giảm tín hiệu.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-04",
+      "code": "AP-04",
+      "type": "ap",
+      "floor_id": "F1",
+      "room_id": "T1-TB3",
+      "room_name": "Khu trưng bày 3",
+      "x": 5000.0,
+      "y": 10000.0,
+      "direction_deg": 0.0,
+      "reason": "Bổ sung để phủ phòng Khu trưng bày 3 vì tường làm giảm tín hiệu.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-05",
+      "code": "AP-05",
+      "type": "ap",
+      "floor_id": "F1",
+      "room_id": "T1-KN",
+      "room_name": "Kho nhỏ",
+      "x": 3000.0,
+      "y": 5000.0,
+      "direction_deg": 0.0,
+      "reason": "Bổ sung để phủ phòng Cầu thang vì tường làm giảm tín hiệu.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-06",
+      "code": "AP-06",
+      "type": "ap",
+      "floor_id": "F2",
+      "room_id": "T2-PH",
+      "room_name": "Phòng họp",
+      "x": 3000.0,
+      "y": 3000.0,
+      "direction_deg": 0.0,
+      "reason": "Phòng kín Phòng họp: 1 AP cho mỗi phòng, gắn trần giữa phòng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-07",
+      "code": "AP-07",
+      "type": "ap",
+      "floor_id": "F2",
+      "room_id": "T2-VP1",
+      "room_name": "Văn phòng 1",
+      "x": 9000.0,
+      "y": 3000.0,
+      "direction_deg": 0.0,
+      "reason": "Phòng kín Văn phòng 1: 1 AP cho mỗi phòng, gắn trần giữa phòng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-08",
+      "code": "AP-08",
+      "type": "ap",
+      "floor_id": "F2",
+      "room_id": "T2-VP2",
+      "room_name": "Văn phòng 2",
+      "x": 14000.0,
+      "y": 2000.0,
+      "direction_deg": 0.0,
+      "reason": "Phòng kín Văn phòng 2: 1 AP cho mỗi phòng, gắn trần giữa phòng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-09",
+      "code": "AP-09",
+      "type": "ap",
+      "floor_id": "F2",
+      "room_id": "T2-VP3",
+      "room_name": "Văn phòng 3",
+      "x": 11500.0,
+      "y": 10500.0,
+      "direction_deg": 0.0,
+      "reason": "Phòng kín Văn phòng 3: 1 AP cho mỗi phòng, gắn trần giữa phòng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "AP-10",
+      "code": "AP-10",
+      "type": "ap",
+      "floor_id": "F2",
+      "room_id": "T2-HL",
+      "room_name": "Hành lang",
+      "x": 8000.0,
+      "y": 8500.0,
+      "direction_deg": 0.0,
+      "reason": "Khu mở: AP gắn trần, phân bố đều theo diện tích và số người dùng.",
+      "locked": false,
+      "assumed": true,
+      "coverage": {
+        "radius_mm": 8000.0
+      }
+    },
+    {
+      "id": "RACK-01",
+      "code": "RACK-01",
+      "type": "rack",
+      "floor_id": "F1",
+      "room_id": "T1-CT",
+      "room_name": "Cầu thang",
+      "x": 3500.0,
+      "y": 8500.0,
+      "direction_deg": 0.0,
+      "reason": "Cầu thang, tầng Tầng 1: thuộc khu ưu tiên (kho, hốc kỹ thuật, gầm cầu thang). Tổng chiều dài dây ước tính 303 m, thấp nhất trong các ứng viên. Đặt ở tầng thấp nhất (mặc định).",
+      "locked": false,
+      "assumed": true
+    }
+  ],
+  "cable_runs": [
+    {
+      "id": "RUN-CAM-D01",
+      "code": "CAT6-CAM-D01",
+      "device_id": "CAM-D01",
+      "device_code": "CAM-D01",
+      "device_type": "camera_dome",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 9330.769231,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 15763.846154100002,
+      "total_m": 15.8,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 15.8 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3469.230769,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3469.230769,
+            8358.695652
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3568.181818,
+            8358.695652
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3568.181818,
+            7372.727273
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4100.0,
+            7372.727273
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4100.0,
+            5000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4150.0,
+            5000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4150.0,
+            4650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4650.0,
+            4650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4650.0,
+            1500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            1500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3469.230769,
+          8500.0
+        ],
+        [
+          3469.230769,
+          8358.695652
+        ],
+        [
+          3568.181818,
+          8358.695652
+        ],
+        [
+          3568.181818,
+          7372.727273
+        ],
+        [
+          4100.0,
+          7372.727273
+        ],
+        [
+          4100.0,
+          5000.0
+        ],
+        [
+          4150.0,
+          5000.0
+        ],
+        [
+          4150.0,
+          4650.0
+        ],
+        [
+          4650.0,
+          4650.0
+        ],
+        [
+          4650.0,
+          1500.0
+        ],
+        [
+          4500.0,
+          1500.0
+        ],
+        [
+          4500.0,
+          500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 8,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 116.4
+      },
+      "tia_message": "Tuyến 15.8 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D02",
+      "code": "CAT6-CAM-D02",
+      "device_id": "CAM-D02",
+      "device_code": "CAM-D02",
+      "device_type": "camera_dome",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 6646.153846,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 12810.769230600003,
+      "total_m": 12.9,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 12.9 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3503.846154,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3503.846154,
+            8397.826087
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3650.0,
+            8397.826087
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3650.0,
+            7700.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4450.0,
+            7700.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4450.0,
+            9000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4350.0,
+            9000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4350.0,
+            9300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4425.0,
+            9300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4425.0,
+            9925.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3525.0,
+            9925.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3525.0,
+            11500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3500.0,
+            11500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3503.846154,
+          8500.0
+        ],
+        [
+          3503.846154,
+          8397.826087
+        ],
+        [
+          3650.0,
+          8397.826087
+        ],
+        [
+          3650.0,
+          7700.0
+        ],
+        [
+          4450.0,
+          7700.0
+        ],
+        [
+          4450.0,
+          9000.0
+        ],
+        [
+          4350.0,
+          9000.0
+        ],
+        [
+          4350.0,
+          9300.0
+        ],
+        [
+          4425.0,
+          9300.0
+        ],
+        [
+          4425.0,
+          9925.0
+        ],
+        [
+          3525.0,
+          9925.0
+        ],
+        [
+          3525.0,
+          11500.0
+        ],
+        [
+          3500.0,
+          11500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 2,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 176.9
+      },
+      "tia_message": "Tuyến 12.9 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B01",
+      "code": "CAT6-CAM-B01",
+      "device_id": "CAM-B01",
+      "device_code": "CAM-B01",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 14357.692308,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 21623.4615388,
+      "total_m": 21.7,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.7 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3492.307692,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3492.307692,
+            8384.782609
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3622.727273,
+            8384.782609
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3622.727273,
+            7590.909091
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7590.909091
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7550.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7550.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7725.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7725.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            12850.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            12850.0,
+            8650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            14850.0,
+            8650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            14850.0,
+            9000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15000.0,
+            9000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15000.0,
+            9300.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3492.307692,
+          8500.0
+        ],
+        [
+          3492.307692,
+          8384.782609
+        ],
+        [
+          3622.727273,
+          8384.782609
+        ],
+        [
+          3622.727273,
+          7590.909091
+        ],
+        [
+          4000.0,
+          7590.909091
+        ],
+        [
+          4000.0,
+          7550.0
+        ],
+        [
+          4500.0,
+          7550.0
+        ],
+        [
+          4500.0,
+          7725.0
+        ],
+        [
+          10000.0,
+          7725.0
+        ],
+        [
+          10000.0,
+          7650.0
+        ],
+        [
+          12850.0,
+          7650.0
+        ],
+        [
+          12850.0,
+          8650.0
+        ],
+        [
+          14850.0,
+          8650.0
+        ],
+        [
+          14850.0,
+          9000.0
+        ],
+        [
+          15000.0,
+          9000.0
+        ],
+        [
+          15000.0,
+          9300.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 250.0
+      },
+      "tia_message": "Tuyến 21.7 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B02",
+      "code": "CAT6-CAM-B02",
+      "device_id": "CAM-B02",
+      "device_code": "CAM-B02",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 13238.461538,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 20392.3076918,
+      "total_m": 20.4,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 20.4 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3461.538462,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3461.538462,
+            8350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3550.0,
+            8350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3550.0,
+            7300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3900.0,
+            7300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3900.0,
+            5000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3850.0,
+            5000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3850.0,
+            4350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4350.0,
+            4350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4350.0,
+            1575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            1575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            1550.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            2925.0,
+            1550.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            2925.0,
+            575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            300.0,
+            575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            300.0,
+            300.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3461.538462,
+          8500.0
+        ],
+        [
+          3461.538462,
+          8350.0
+        ],
+        [
+          3550.0,
+          8350.0
+        ],
+        [
+          3550.0,
+          7300.0
+        ],
+        [
+          3900.0,
+          7300.0
+        ],
+        [
+          3900.0,
+          5000.0
+        ],
+        [
+          3850.0,
+          5000.0
+        ],
+        [
+          3850.0,
+          4350.0
+        ],
+        [
+          4350.0,
+          4350.0
+        ],
+        [
+          4350.0,
+          1575.0
+        ],
+        [
+          4000.0,
+          1575.0
+        ],
+        [
+          4000.0,
+          1550.0
+        ],
+        [
+          2925.0,
+          1550.0
+        ],
+        [
+          2925.0,
+          575.0
+        ],
+        [
+          300.0,
+          575.0
+        ],
+        [
+          300.0,
+          300.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 2,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 21.0
+      },
+      "tia_message": "Tuyến 20.4 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B03",
+      "code": "CAT6-CAM-B03",
+      "device_id": "CAM-B03",
+      "device_code": "CAM-B03",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 8450.0,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 15125.000000000002,
+      "total_m": 15.2,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 15.2 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3450.0,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3450.0,
+            8450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            250.0,
+            8450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            250.0,
+            4000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            300.0,
+            4000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            300.0,
+            3300.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3450.0,
+          8500.0
+        ],
+        [
+          3450.0,
+          8450.0
+        ],
+        [
+          250.0,
+          8450.0
+        ],
+        [
+          250.0,
+          4000.0
+        ],
+        [
+          300.0,
+          4000.0
+        ],
+        [
+          300.0,
+          3300.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 0,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 132.2
+      },
+      "tia_message": "Tuyến 15.2 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B04",
+      "code": "CAT6-CAM-B04",
+      "device_id": "CAM-B04",
+      "device_code": "CAM-B04",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 11173.076923,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 18120.3846153,
+      "total_m": 18.2,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 18.2 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3476.923077,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3476.923077,
+            8367.391304
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3586.363636,
+            8367.391304
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3586.363636,
+            7445.454545
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7445.454545
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4575.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4575.0,
+            6375.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            11775.0,
+            6375.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            11775.0,
+            6000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            11700.0,
+            6000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            11700.0,
+            5700.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3476.923077,
+          8500.0
+        ],
+        [
+          3476.923077,
+          8367.391304
+        ],
+        [
+          3586.363636,
+          8367.391304
+        ],
+        [
+          3586.363636,
+          7445.454545
+        ],
+        [
+          4000.0,
+          7445.454545
+        ],
+        [
+          4000.0,
+          7350.0
+        ],
+        [
+          4575.0,
+          7350.0
+        ],
+        [
+          4575.0,
+          6375.0
+        ],
+        [
+          11775.0,
+          6375.0
+        ],
+        [
+          11775.0,
+          6000.0
+        ],
+        [
+          11700.0,
+          6000.0
+        ],
+        [
+          11700.0,
+          5700.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 6,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 81.8
+      },
+      "tia_message": "Tuyến 18.2 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B05",
+      "code": "CAT6-CAM-B05",
+      "device_id": "CAM-B05",
+      "device_code": "CAM-B05",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 20569.230769,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 28456.153845900004,
+      "total_m": 28.5,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 28.5 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3480.769231,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3480.769231,
+            8371.73913
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3595.454545,
+            8371.73913
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3595.454545,
+            7481.818182
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7481.818182
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7275.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7275.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            12900.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            12900.0,
+            6300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            12925.0,
+            6300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            12925.0,
+            3925.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15625.0,
+            3925.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15625.0,
+            500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15700.0,
+            500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15700.0,
+            300.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3480.769231,
+          8500.0
+        ],
+        [
+          3480.769231,
+          8371.73913
+        ],
+        [
+          3595.454545,
+          8371.73913
+        ],
+        [
+          3595.454545,
+          7481.818182
+        ],
+        [
+          4000.0,
+          7481.818182
+        ],
+        [
+          4000.0,
+          7400.0
+        ],
+        [
+          4500.0,
+          7400.0
+        ],
+        [
+          4500.0,
+          7275.0
+        ],
+        [
+          10000.0,
+          7275.0
+        ],
+        [
+          10000.0,
+          7350.0
+        ],
+        [
+          12900.0,
+          7350.0
+        ],
+        [
+          12900.0,
+          6300.0
+        ],
+        [
+          12925.0,
+          6300.0
+        ],
+        [
+          12925.0,
+          3925.0
+        ],
+        [
+          15625.0,
+          3925.0
+        ],
+        [
+          15625.0,
+          500.0
+        ],
+        [
+          15700.0,
+          500.0
+        ],
+        [
+          15700.0,
+          300.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 28.6
+      },
+      "tia_message": "Tuyến 28.5 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B06",
+      "code": "CAT6-CAM-B06",
+      "device_id": "CAM-B06",
+      "device_code": "CAM-B06",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 13100.0,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 20240.0,
+      "total_m": 20.3,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 20.3 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3500.0,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3500.0,
+            8393.478261
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3640.909091,
+            8393.478261
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3640.909091,
+            7663.636364
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7663.636364
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            9300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4575.0,
+            9300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4575.0,
+            11625.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            11625.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            11700.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            11700.0,
+            11700.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3500.0,
+          8500.0
+        ],
+        [
+          3500.0,
+          8393.478261
+        ],
+        [
+          3640.909091,
+          8393.478261
+        ],
+        [
+          3640.909091,
+          7663.636364
+        ],
+        [
+          4000.0,
+          7663.636364
+        ],
+        [
+          4000.0,
+          7650.0
+        ],
+        [
+          4500.0,
+          7650.0
+        ],
+        [
+          4500.0,
+          9300.0
+        ],
+        [
+          4575.0,
+          9300.0
+        ],
+        [
+          4575.0,
+          11625.0
+        ],
+        [
+          10000.0,
+          11625.0
+        ],
+        [
+          10000.0,
+          11700.0
+        ],
+        [
+          11700.0,
+          11700.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 2,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 41.4
+      },
+      "tia_message": "Tuyến 20.3 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B07",
+      "code": "CAT6-CAM-B07",
+      "device_id": "CAM-B07",
+      "device_code": "CAM-B07",
+      "device_type": "camera_body",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 14561.538462,
+      "vertical_mm": 1800.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 21847.692308200003,
+      "total_m": 21.9,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.9 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3488.461538,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3488.461538,
+            8380.434783
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3613.636364,
+            8380.434783
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3613.636364,
+            7554.545455
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7554.545455
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7550.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            13100.0,
+            7550.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            13100.0,
+            6400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15000.0,
+            6400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15000.0,
+            6300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            15700.0,
+            6300.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3488.461538,
+          8500.0
+        ],
+        [
+          3488.461538,
+          8380.434783
+        ],
+        [
+          3613.636364,
+          8380.434783
+        ],
+        [
+          3613.636364,
+          7554.545455
+        ],
+        [
+          4000.0,
+          7554.545455
+        ],
+        [
+          4000.0,
+          7500.0
+        ],
+        [
+          4500.0,
+          7500.0
+        ],
+        [
+          4500.0,
+          7575.0
+        ],
+        [
+          10000.0,
+          7575.0
+        ],
+        [
+          10000.0,
+          7550.0
+        ],
+        [
+          13100.0,
+          7550.0
+        ],
+        [
+          13100.0,
+          6400.0
+        ],
+        [
+          15000.0,
+          6400.0
+        ],
+        [
+          15000.0,
+          6300.0
+        ],
+        [
+          15700.0,
+          6300.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 2,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 162.7
+      },
+      "tia_message": "Tuyến 21.9 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D03",
+      "code": "CAT6-CAM-D03",
+      "device_id": "CAM-D03",
+      "device_code": "CAM-D03",
+      "device_type": "camera_dome",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 4953.846154,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 10949.2307694,
+      "total_m": 11.0,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 11.0 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3453.846154,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3453.846154,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3450.0,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3450.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3425.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3425.0,
+            6575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            1700.0,
+            6575.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            1700.0,
+            6500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            500.0,
+            6500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3453.846154,
+          8500.0
+        ],
+        [
+          3453.846154,
+          8400.0
+        ],
+        [
+          3450.0,
+          8400.0
+        ],
+        [
+          3450.0,
+          7500.0
+        ],
+        [
+          3425.0,
+          7500.0
+        ],
+        [
+          3425.0,
+          6575.0
+        ],
+        [
+          1700.0,
+          6575.0
+        ],
+        [
+          1700.0,
+          6500.0
+        ],
+        [
+          500.0,
+          6500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 0,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 189.8
+      },
+      "tia_message": "Tuyến 11.0 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B08",
+      "code": "CAT6-CAM-B08",
+      "device_id": "CAM-B08",
+      "device_code": "CAM-B08",
+      "device_type": "camera_body",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 1500.0,
+      "vertical_mm": 5400.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 11440.000000000002,
+      "total_m": 11.5,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 11.5 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3550.0,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3550.0,
+            8450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8450.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3800.0,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3800.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4000.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4000.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3550.0,
+          8500.0
+        ],
+        [
+          3550.0,
+          8450.0
+        ],
+        [
+          3600.0,
+          8450.0
+        ],
+        [
+          3800.0,
+          8400.0
+        ],
+        [
+          3800.0,
+          7650.0
+        ],
+        [
+          4000.0,
+          7650.0
+        ],
+        [
+          4000.0,
+          7500.0
+        ],
+        [
+          4300.0,
+          7500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 293.0
+      },
+      "tia_message": "Tuyến 11.5 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-B09",
+      "code": "CAT6-CAM-B09",
+      "device_id": "CAM-B09",
+      "device_code": "CAM-B09",
+      "device_type": "camera_body",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 10904.557615999998,
+      "vertical_mm": 5400.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 21785.0133776,
+      "total_m": 21.8,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.8 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3546.153846,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3546.153846,
+            8445.652174
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8445.652174
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3763.636364,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3763.636364,
+            7620.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4250.0,
+            7620.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4250.0,
+            8550.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8550.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8725.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6775.0,
+            8725.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6775.0,
+            9725.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            9475.0,
+            9725.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            9475.0,
+            10500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            9700.0,
+            10500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            9700.0,
+            11700.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3546.153846,
+          8500.0
+        ],
+        [
+          3546.153846,
+          8445.652174
+        ],
+        [
+          3600.0,
+          8445.652174
+        ],
+        [
+          3763.636364,
+          8400.0
+        ],
+        [
+          3763.636364,
+          7620.0
+        ],
+        [
+          4250.0,
+          7620.0
+        ],
+        [
+          4250.0,
+          8550.0
+        ],
+        [
+          5000.0,
+          8550.0
+        ],
+        [
+          5000.0,
+          8725.0
+        ],
+        [
+          6775.0,
+          8725.0
+        ],
+        [
+          6775.0,
+          9725.0
+        ],
+        [
+          9475.0,
+          9725.0
+        ],
+        [
+          9475.0,
+          10500.0
+        ],
+        [
+          9700.0,
+          10500.0
+        ],
+        [
+          9700.0,
+          11700.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 1,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 206.4
+      },
+      "tia_message": "Tuyến 21.8 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D04",
+      "code": "CAT6-CAM-D04",
+      "device_id": "CAM-D04",
+      "device_code": "CAM-D04",
+      "device_type": "camera_dome",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 14161.018547,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 25037.120401700002,
+      "total_m": 25.1,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 25.1 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3515.384615,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3515.384615,
+            8410.869565
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8410.869565
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3472.727273,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3472.727273,
+            7380.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7380.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7410.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            7410.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            2925.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4375.0,
+            2925.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4375.0,
+            1925.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            500.0,
+            1925.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            500.0,
+            500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3515.384615,
+          8500.0
+        ],
+        [
+          3515.384615,
+          8410.869565
+        ],
+        [
+          3600.0,
+          8410.869565
+        ],
+        [
+          3472.727273,
+          8400.0
+        ],
+        [
+          3472.727273,
+          7380.0
+        ],
+        [
+          4300.0,
+          7380.0
+        ],
+        [
+          4300.0,
+          7410.0
+        ],
+        [
+          5000.0,
+          7410.0
+        ],
+        [
+          5000.0,
+          2925.0
+        ],
+        [
+          4375.0,
+          2925.0
+        ],
+        [
+          4375.0,
+          1925.0
+        ],
+        [
+          500.0,
+          1925.0
+        ],
+        [
+          500.0,
+          500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 0,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 137.6
+      },
+      "tia_message": "Tuyến 25.1 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D05",
+      "code": "CAT6-CAM-D05",
+      "device_id": "CAM-D05",
+      "device_code": "CAM-D05",
+      "device_type": "camera_dome",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 11176.460931,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 21754.1070241,
+      "total_m": 21.8,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.8 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3519.230769,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3519.230769,
+            8415.217391
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8415.217391
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3509.090909,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3509.090909,
+            7410.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7410.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7470.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5150.0,
+            7470.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5150.0,
+            650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6000.0,
+            650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6000.0,
+            500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6500.0,
+            500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3519.230769,
+          8500.0
+        ],
+        [
+          3519.230769,
+          8415.217391
+        ],
+        [
+          3600.0,
+          8415.217391
+        ],
+        [
+          3509.090909,
+          8400.0
+        ],
+        [
+          3509.090909,
+          7410.0
+        ],
+        [
+          4300.0,
+          7410.0
+        ],
+        [
+          4300.0,
+          7470.0
+        ],
+        [
+          5150.0,
+          7470.0
+        ],
+        [
+          5150.0,
+          650.0
+        ],
+        [
+          6000.0,
+          650.0
+        ],
+        [
+          6000.0,
+          500.0
+        ],
+        [
+          6500.0,
+          500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 2,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 228.2
+      },
+      "tia_message": "Tuyến 21.8 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D06",
+      "code": "CAT6-CAM-D06",
+      "device_id": "CAM-D06",
+      "device_code": "CAM-D06",
+      "device_type": "camera_dome",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 17207.345697999997,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 28388.0802678,
+      "total_m": 28.4,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 28.4 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3526.923077,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3526.923077,
+            8423.913043
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8423.913043
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3581.818182,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3581.818182,
+            7470.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7470.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7590.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            7590.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            6500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            6500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            6425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            12425.0,
+            6425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            12425.0,
+            2000.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            12500.0,
+            2000.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            12500.0,
+            500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3526.923077,
+          8500.0
+        ],
+        [
+          3526.923077,
+          8423.913043
+        ],
+        [
+          3600.0,
+          8423.913043
+        ],
+        [
+          3581.818182,
+          8400.0
+        ],
+        [
+          3581.818182,
+          7470.0
+        ],
+        [
+          4300.0,
+          7470.0
+        ],
+        [
+          4300.0,
+          7590.0
+        ],
+        [
+          5000.0,
+          7590.0
+        ],
+        [
+          5000.0,
+          7500.0
+        ],
+        [
+          7000.0,
+          7500.0
+        ],
+        [
+          7000.0,
+          6500.0
+        ],
+        [
+          8000.0,
+          6500.0
+        ],
+        [
+          8000.0,
+          6425.0
+        ],
+        [
+          12425.0,
+          6425.0
+        ],
+        [
+          12425.0,
+          2000.0
+        ],
+        [
+          12500.0,
+          2000.0
+        ],
+        [
+          12500.0,
+          500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 57.1
+      },
+      "tia_message": "Tuyến 28.4 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D07",
+      "code": "CAT6-CAM-D07",
+      "device_id": "CAM-D07",
+      "device_code": "CAM-D07",
+      "device_type": "camera_dome",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 4990.133779,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 14949.1471569,
+      "total_m": 15.0,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 15.0 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3507.692308,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3507.692308,
+            8402.173913
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8402.173913
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3400.0,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3400.0,
+            6700.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            1700.0,
+            6700.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            1700.0,
+            6500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            500.0,
+            6500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3507.692308,
+          8500.0
+        ],
+        [
+          3507.692308,
+          8402.173913
+        ],
+        [
+          3600.0,
+          8402.173913
+        ],
+        [
+          3400.0,
+          8400.0
+        ],
+        [
+          3400.0,
+          6700.0
+        ],
+        [
+          1700.0,
+          6700.0
+        ],
+        [
+          1700.0,
+          6500.0
+        ],
+        [
+          500.0,
+          6500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 0,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 147.4
+      },
+      "tia_message": "Tuyến 15.0 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-CAM-D08",
+      "code": "CAT6-CAM-D08",
+      "device_id": "CAM-D08",
+      "device_code": "CAM-D08",
+      "device_type": "camera_dome",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "camera",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 14680.339515,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 25608.3734665,
+      "total_m": 25.7,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 25.7 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3538.461538,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3538.461538,
+            8436.956522
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8436.956522
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3690.909091,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3690.909091,
+            7560.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4316.666667,
+            7560.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4316.666667,
+            8483.333333
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8483.333333
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            8425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            8575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            12925.0,
+            8575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            12925.0,
+            9425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            11500.0,
+            9425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            11500.0,
+            9500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            10500.0,
+            9500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3538.461538,
+          8500.0
+        ],
+        [
+          3538.461538,
+          8436.956522
+        ],
+        [
+          3600.0,
+          8436.956522
+        ],
+        [
+          3690.909091,
+          8400.0
+        ],
+        [
+          3690.909091,
+          7560.0
+        ],
+        [
+          4316.666667,
+          7560.0
+        ],
+        [
+          4316.666667,
+          8483.333333
+        ],
+        [
+          5000.0,
+          8483.333333
+        ],
+        [
+          5000.0,
+          8425.0
+        ],
+        [
+          7000.0,
+          8425.0
+        ],
+        [
+          7000.0,
+          8500.0
+        ],
+        [
+          8000.0,
+          8500.0
+        ],
+        [
+          8000.0,
+          8575.0
+        ],
+        [
+          12925.0,
+          8575.0
+        ],
+        [
+          12925.0,
+          9425.0
+        ],
+        [
+          11500.0,
+          9425.0
+        ],
+        [
+          11500.0,
+          9500.0
+        ],
+        [
+          10500.0,
+          9500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 5,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 111.9
+      },
+      "tia_message": "Tuyến 25.7 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-01",
+      "code": "CAT6-AP-01",
+      "device_id": "AP-01",
+      "device_code": "AP-01",
+      "device_type": "ap",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 8176.9230769999995,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 14494.6153847,
+      "total_m": 14.5,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 14.5 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3473.076923,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3473.076923,
+            8363.043478
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3577.272727,
+            8363.043478
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3577.272727,
+            7409.090909
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7409.090909
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4425.0,
+            7300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4425.0,
+            5425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            8000.0,
+            5425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            8000.0,
+            5500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            8500.0,
+            5500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3473.076923,
+          8500.0
+        ],
+        [
+          3473.076923,
+          8363.043478
+        ],
+        [
+          3577.272727,
+          8363.043478
+        ],
+        [
+          3577.272727,
+          7409.090909
+        ],
+        [
+          4000.0,
+          7409.090909
+        ],
+        [
+          4000.0,
+          7300.0
+        ],
+        [
+          4425.0,
+          7300.0
+        ],
+        [
+          4425.0,
+          5425.0
+        ],
+        [
+          8000.0,
+          5425.0
+        ],
+        [
+          8000.0,
+          5500.0
+        ],
+        [
+          8500.0,
+          5500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 162.4
+      },
+      "tia_message": "Tuyến 14.5 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-02",
+      "code": "CAT6-AP-02",
+      "device_id": "AP-02",
+      "device_code": "AP-02",
+      "device_type": "ap",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 13234.615385000001,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 20058.076923500004,
+      "total_m": 20.1,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 20.1 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3465.384615,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3465.384615,
+            8354.347826
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3559.090909,
+            8354.347826
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3559.090909,
+            7336.363636
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7336.363636
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            4500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            4500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            1425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            1425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            1450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3075.0,
+            1450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3075.0,
+            425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            1700.0,
+            425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            1700.0,
+            500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            500.0,
+            500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3465.384615,
+          8500.0
+        ],
+        [
+          3465.384615,
+          8354.347826
+        ],
+        [
+          3559.090909,
+          8354.347826
+        ],
+        [
+          3559.090909,
+          7336.363636
+        ],
+        [
+          4000.0,
+          7336.363636
+        ],
+        [
+          4000.0,
+          4500.0
+        ],
+        [
+          4500.0,
+          4500.0
+        ],
+        [
+          4500.0,
+          1425.0
+        ],
+        [
+          4000.0,
+          1425.0
+        ],
+        [
+          4000.0,
+          1450.0
+        ],
+        [
+          3075.0,
+          1450.0
+        ],
+        [
+          3075.0,
+          425.0
+        ],
+        [
+          1700.0,
+          425.0
+        ],
+        [
+          1700.0,
+          500.0
+        ],
+        [
+          500.0,
+          500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 61.7
+      },
+      "tia_message": "Tuyến 20.1 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-03",
+      "code": "CAT6-AP-03",
+      "device_id": "AP-03",
+      "device_code": "AP-03",
+      "device_type": "ap",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 14065.384614999999,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 20971.9230765,
+      "total_m": 21.0,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.0 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3484.615385,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3484.615385,
+            8376.086957
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3604.545455,
+            8376.086957
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3604.545455,
+            7518.181818
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7518.181818
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4500.0,
+            7425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            10000.0,
+            7450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            13000.0,
+            7450.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            13000.0,
+            6300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            13075.0,
+            6300.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            13075.0,
+            5000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            14000.0,
+            5000.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3484.615385,
+          8500.0
+        ],
+        [
+          3484.615385,
+          8376.086957
+        ],
+        [
+          3604.545455,
+          8376.086957
+        ],
+        [
+          3604.545455,
+          7518.181818
+        ],
+        [
+          4000.0,
+          7518.181818
+        ],
+        [
+          4000.0,
+          7450.0
+        ],
+        [
+          4500.0,
+          7450.0
+        ],
+        [
+          4500.0,
+          7425.0
+        ],
+        [
+          10000.0,
+          7425.0
+        ],
+        [
+          10000.0,
+          7450.0
+        ],
+        [
+          13000.0,
+          7450.0
+        ],
+        [
+          13000.0,
+          6300.0
+        ],
+        [
+          13075.0,
+          6300.0
+        ],
+        [
+          13075.0,
+          5000.0
+        ],
+        [
+          14000.0,
+          5000.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 2,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 0.0
+      },
+      "tia_message": "Tuyến 21.0 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-04",
+      "code": "CAT6-AP-04",
+      "device_id": "AP-04",
+      "device_code": "AP-04",
+      "device_type": "ap",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 4803.846154,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 10784.2307694,
+      "total_m": 10.8,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 10.8 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3496.153846,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3496.153846,
+            8389.130435
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3631.818182,
+            8389.130435
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3631.818182,
+            7627.272727
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7627.272727
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4000.0,
+            7600.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4550.0,
+            7600.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4550.0,
+            9000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4650.0,
+            9000.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            4650.0,
+            9150.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            5000.0,
+            9150.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            5000.0,
+            10000.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3496.153846,
+          8500.0
+        ],
+        [
+          3496.153846,
+          8389.130435
+        ],
+        [
+          3631.818182,
+          8389.130435
+        ],
+        [
+          3631.818182,
+          7627.272727
+        ],
+        [
+          4000.0,
+          7627.272727
+        ],
+        [
+          4000.0,
+          7600.0
+        ],
+        [
+          4550.0,
+          7600.0
+        ],
+        [
+          4550.0,
+          9000.0
+        ],
+        [
+          4650.0,
+          9000.0
+        ],
+        [
+          4650.0,
+          9150.0
+        ],
+        [
+          5000.0,
+          9150.0
+        ],
+        [
+          5000.0,
+          10000.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 4,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 200.8
+      },
+      "tia_message": "Tuyến 10.8 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-05",
+      "code": "CAT6-AP-05",
+      "device_id": "AP-05",
+      "device_code": "AP-05",
+      "device_type": "ap",
+      "floor_id": "F1",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 4192.307692,
+      "vertical_mm": 1500.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 10111.538461200002,
+      "total_m": 10.2,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 10.2 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3457.692308,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3457.692308,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3550.0,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3550.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3575.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3575.0,
+            5425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3000.0,
+            5425.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3000.0,
+            5000.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3457.692308,
+          8500.0
+        ],
+        [
+          3457.692308,
+          8400.0
+        ],
+        [
+          3550.0,
+          8400.0
+        ],
+        [
+          3550.0,
+          7500.0
+        ],
+        [
+          3575.0,
+          7500.0
+        ],
+        [
+          3575.0,
+          5425.0
+        ],
+        [
+          3000.0,
+          5425.0
+        ],
+        [
+          3000.0,
+          5000.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1",
+        "F1"
+      ],
+      "label_hits": [],
+      "crossings": 28,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 211.6
+      },
+      "tia_message": "Tuyến 10.2 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-06",
+      "code": "CAT6-AP-06",
+      "device_id": "AP-06",
+      "device_code": "AP-06",
+      "device_type": "ap",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 10695.576163,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 21225.1337793,
+      "total_m": 21.3,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.3 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3511.538462,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3511.538462,
+            8406.521739
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8406.521739
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3436.363636,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3436.363636,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4850.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4850.0,
+            3075.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4225.0,
+            3075.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4225.0,
+            2075.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3000.0,
+            2075.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3000.0,
+            3000.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3511.538462,
+          8500.0
+        ],
+        [
+          3511.538462,
+          8406.521739
+        ],
+        [
+          3600.0,
+          8406.521739
+        ],
+        [
+          3436.363636,
+          8400.0
+        ],
+        [
+          3436.363636,
+          7350.0
+        ],
+        [
+          4850.0,
+          7350.0
+        ],
+        [
+          4850.0,
+          3075.0
+        ],
+        [
+          4225.0,
+          3075.0
+        ],
+        [
+          4225.0,
+          2075.0
+        ],
+        [
+          3000.0,
+          2075.0
+        ],
+        [
+          3000.0,
+          3000.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [
+        "Phòng họp"
+      ],
+      "crossings": 0,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 271.7
+      },
+      "tia_message": "Tuyến 21.3 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-07",
+      "code": "CAT6-AP-07",
+      "device_id": "AP-07",
+      "device_code": "AP-07",
+      "device_type": "ap",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 11191.903315,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 21771.0936465,
+      "total_m": 21.8,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 21.8 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3523.076923,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3523.076923,
+            8419.565217
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8419.565217
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3545.454545,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3545.454545,
+            7440.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7440.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7530.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            7530.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6850.0,
+            7350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            6850.0,
+            6350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7850.0,
+            6350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7850.0,
+            3000.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            9000.0,
+            3000.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3523.076923,
+          8500.0
+        ],
+        [
+          3523.076923,
+          8419.565217
+        ],
+        [
+          3600.0,
+          8419.565217
+        ],
+        [
+          3545.454545,
+          8400.0
+        ],
+        [
+          3545.454545,
+          7440.0
+        ],
+        [
+          4300.0,
+          7440.0
+        ],
+        [
+          4300.0,
+          7530.0
+        ],
+        [
+          5000.0,
+          7530.0
+        ],
+        [
+          5000.0,
+          7350.0
+        ],
+        [
+          6850.0,
+          7350.0
+        ],
+        [
+          6850.0,
+          6350.0
+        ],
+        [
+          7850.0,
+          6350.0
+        ],
+        [
+          7850.0,
+          3000.0
+        ],
+        [
+          9000.0,
+          3000.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [
+        "Văn phòng 1"
+      ],
+      "crossings": 2,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 184.6
+      },
+      "tia_message": "Tuyến 21.8 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-08",
+      "code": "CAT6-AP-08",
+      "device_id": "AP-08",
+      "device_code": "AP-08",
+      "device_type": "ap",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 17372.788081,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 28570.066889100002,
+      "total_m": 28.6,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 28.6 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3530.769231,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3530.769231,
+            8428.26087
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8428.26087
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3618.181818,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3618.181818,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4300.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7150.0,
+            7650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7150.0,
+            6650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            6650.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            6575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            14075.0,
+            6575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            14075.0,
+            3000.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            14000.0,
+            3000.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            14000.0,
+            2000.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3530.769231,
+          8500.0
+        ],
+        [
+          3530.769231,
+          8428.26087
+        ],
+        [
+          3600.0,
+          8428.26087
+        ],
+        [
+          3618.181818,
+          8400.0
+        ],
+        [
+          3618.181818,
+          7500.0
+        ],
+        [
+          4300.0,
+          7500.0
+        ],
+        [
+          4300.0,
+          7650.0
+        ],
+        [
+          7150.0,
+          7650.0
+        ],
+        [
+          7150.0,
+          6650.0
+        ],
+        [
+          8000.0,
+          6650.0
+        ],
+        [
+          8000.0,
+          6575.0
+        ],
+        [
+          14075.0,
+          6575.0
+        ],
+        [
+          14075.0,
+          3000.0
+        ],
+        [
+          14000.0,
+          3000.0
+        ],
+        [
+          14000.0,
+          2000.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [
+        "Văn phòng 2"
+      ],
+      "crossings": 4,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 0.0
+      },
+      "tia_message": "Tuyến 28.6 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-09",
+      "code": "CAT6-AP-09",
+      "device_id": "AP-09",
+      "device_code": "AP-09",
+      "device_type": "ap",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 15318.230464,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 26310.0535104,
+      "total_m": 26.4,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 26.4 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3534.615385,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3534.615385,
+            8432.608696
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8432.608696
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3654.545455,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3654.545455,
+            7530.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4350.0,
+            7530.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4350.0,
+            8450.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8450.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8275.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            8275.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            8350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            8350.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            8425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            13075.0,
+            8425.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            13075.0,
+            9575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            11500.0,
+            9575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            11500.0,
+            10500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3534.615385,
+          8500.0
+        ],
+        [
+          3534.615385,
+          8432.608696
+        ],
+        [
+          3600.0,
+          8432.608696
+        ],
+        [
+          3654.545455,
+          8400.0
+        ],
+        [
+          3654.545455,
+          7530.0
+        ],
+        [
+          4350.0,
+          7530.0
+        ],
+        [
+          4350.0,
+          8450.0
+        ],
+        [
+          5000.0,
+          8450.0
+        ],
+        [
+          5000.0,
+          8275.0
+        ],
+        [
+          7000.0,
+          8275.0
+        ],
+        [
+          7000.0,
+          8350.0
+        ],
+        [
+          8000.0,
+          8350.0
+        ],
+        [
+          8000.0,
+          8425.0
+        ],
+        [
+          13075.0,
+          8425.0
+        ],
+        [
+          13075.0,
+          9575.0
+        ],
+        [
+          11500.0,
+          9575.0
+        ],
+        [
+          11500.0,
+          10500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 5,
+      "bin_id": "BIN-01",
+      "bin": {
+        "index": 1,
+        "offset_m": 85.5
+      },
+      "tia_message": "Tuyến 26.4 m, đạt TIA-568."
+    },
+    {
+      "id": "RUN-AP-10",
+      "code": "CAT6-AP-10",
+      "device_id": "AP-10",
+      "device_code": "AP-10",
+      "device_type": "ap",
+      "floor_id": "F2",
+      "to_device_id": "RACK-01",
+      "color": "wifi",
+      "waste_pct": 10.0,
+      "assumed_fields": [],
+      "horizontal_mm": 6259.115233,
+      "vertical_mm": 5100.0,
+      "slack_mm": 3500.0,
+      "spare_mm": 3500.0,
+      "total_mm": 16345.026756300002,
+      "total_m": 16.4,
+      "tia_status": "dat_chuan",
+      "tia": {
+        "status": "ok",
+        "code": "dat",
+        "message": "Tuyến 16.4 m, đạt TIA-568."
+      },
+      "manual_fields": [],
+      "polyline_mm": [
+        {
+          "floor_id": "F1",
+          "point": [
+            3542.307692,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3542.307692,
+            8441.304348
+          ]
+        },
+        {
+          "floor_id": "F1",
+          "point": [
+            3600.0,
+            8441.304348
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3727.272727,
+            8400.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            3727.272727,
+            7590.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4283.333333,
+            7590.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            4283.333333,
+            8516.666667
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8516.666667
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            5000.0,
+            8575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            8575.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            7000.0,
+            8500.0
+          ]
+        },
+        {
+          "floor_id": "F2",
+          "point": [
+            8000.0,
+            8500.0
+          ]
+        }
+      ],
+      "polyline": [
+        [
+          3542.307692,
+          8500.0
+        ],
+        [
+          3542.307692,
+          8441.304348
+        ],
+        [
+          3600.0,
+          8441.304348
+        ],
+        [
+          3727.272727,
+          8400.0
+        ],
+        [
+          3727.272727,
+          7590.0
+        ],
+        [
+          4283.333333,
+          7590.0
+        ],
+        [
+          4283.333333,
+          8516.666667
+        ],
+        [
+          5000.0,
+          8516.666667
+        ],
+        [
+          5000.0,
+          8575.0
+        ],
+        [
+          7000.0,
+          8575.0
+        ],
+        [
+          7000.0,
+          8500.0
+        ],
+        [
+          8000.0,
+          8500.0
+        ]
+      ],
+      "polyline_floors": [
+        "F1",
+        "F1",
+        "F1",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2",
+        "F2"
+      ],
+      "label_hits": [],
+      "crossings": 1,
+      "bin_id": "BIN-02",
+      "bin": {
+        "index": 2,
+        "offset_m": 100.0
+      },
+      "tia_message": "Tuyến 16.4 m, đạt TIA-568."
+    }
+  ],
+  "bins": [
+    {
+      "id": "BIN-01",
+      "index": 1,
+      "length_mm": 305000.0,
+      "cut_runs": [
+        "RUN-AP-08",
+        "RUN-CAM-B05",
+        "RUN-CAM-D06",
+        "RUN-AP-09",
+        "RUN-CAM-D08",
+        "RUN-CAM-D04",
+        "RUN-CAM-B07",
+        "RUN-AP-07",
+        "RUN-CAM-B09",
+        "RUN-CAM-D05",
+        "RUN-CAM-B01",
+        "RUN-AP-06",
+        "RUN-CAM-B08"
+      ],
+      "used_mm": 304500.0,
+      "remaining_mm": 500.0,
+      "remaining_m": 0.5,
+      "runs": [
+        {
+          "run_id": "RUN-AP-08",
+          "length_m": 28.6
+        },
+        {
+          "run_id": "RUN-CAM-B05",
+          "length_m": 28.5
+        },
+        {
+          "run_id": "RUN-CAM-D06",
+          "length_m": 28.4
+        },
+        {
+          "run_id": "RUN-AP-09",
+          "length_m": 26.4
+        },
+        {
+          "run_id": "RUN-CAM-D08",
+          "length_m": 25.7
+        },
+        {
+          "run_id": "RUN-CAM-D04",
+          "length_m": 25.1
+        },
+        {
+          "run_id": "RUN-CAM-B07",
+          "length_m": 21.9
+        },
+        {
+          "run_id": "RUN-AP-07",
+          "length_m": 21.8
+        },
+        {
+          "run_id": "RUN-CAM-B09",
+          "length_m": 21.8
+        },
+        {
+          "run_id": "RUN-CAM-D05",
+          "length_m": 21.8
+        },
+        {
+          "run_id": "RUN-CAM-B01",
+          "length_m": 21.7
+        },
+        {
+          "run_id": "RUN-AP-06",
+          "length_m": 21.3
+        },
+        {
+          "run_id": "RUN-CAM-B08",
+          "length_m": 11.5
+        }
+      ]
+    },
+    {
+      "id": "BIN-02",
+      "index": 2,
+      "length_mm": 305000.0,
+      "cut_runs": [
+        "RUN-AP-03",
+        "RUN-CAM-B02",
+        "RUN-CAM-B06",
+        "RUN-AP-02",
+        "RUN-CAM-B04",
+        "RUN-AP-10",
+        "RUN-CAM-D01",
+        "RUN-CAM-B03",
+        "RUN-CAM-D07",
+        "RUN-AP-01",
+        "RUN-CAM-D02",
+        "RUN-CAM-D03",
+        "RUN-AP-04",
+        "RUN-AP-05"
+      ],
+      "used_mm": 221800.0,
+      "remaining_mm": 83200.0,
+      "remaining_m": 83.2,
+      "runs": [
+        {
+          "run_id": "RUN-AP-03",
+          "length_m": 21.0
+        },
+        {
+          "run_id": "RUN-CAM-B02",
+          "length_m": 20.4
+        },
+        {
+          "run_id": "RUN-CAM-B06",
+          "length_m": 20.3
+        },
+        {
+          "run_id": "RUN-AP-02",
+          "length_m": 20.1
+        },
+        {
+          "run_id": "RUN-CAM-B04",
+          "length_m": 18.2
+        },
+        {
+          "run_id": "RUN-AP-10",
+          "length_m": 16.4
+        },
+        {
+          "run_id": "RUN-CAM-D01",
+          "length_m": 15.8
+        },
+        {
+          "run_id": "RUN-CAM-B03",
+          "length_m": 15.2
+        },
+        {
+          "run_id": "RUN-CAM-D07",
+          "length_m": 15.0
+        },
+        {
+          "run_id": "RUN-AP-01",
+          "length_m": 14.5
+        },
+        {
+          "run_id": "RUN-CAM-D02",
+          "length_m": 12.9
+        },
+        {
+          "run_id": "RUN-CAM-D03",
+          "length_m": 11.0
+        },
+        {
+          "run_id": "RUN-AP-04",
+          "length_m": 10.8
+        },
+        {
+          "run_id": "RUN-AP-05",
+          "length_m": 10.2
+        }
+      ]
+    }
+  ],
+  "bom": {
+    "items": [
+      {
+        "group": "nvr",
+        "code": "NVR",
+        "name": "Đầu ghi hình NVR",
+        "unit": "đầu",
+        "qty": 1,
+        "formula": "17 camera x (1 + 20%) = 21 kênh, làm tròn lên bậc 32 kênh/đầu",
+        "assumed": true
+      },
+      {
+        "group": "luu_tru",
+        "code": "HDD",
+        "name": "Ổ cứng 12 TB",
+        "unit": "ổ",
+        "qty": 2,
+        "formula": "17 camera x 4 Mbps x 86400 s x 30 ngày / 8 / 1e6 = 22.03 TB (= 20.04 TiB); chọn số ổ ít nhất trong 8 khay",
+        "assumed": true
+      },
+      {
+        "group": "switch",
+        "code": "SW-POE",
+        "name": "Switch PoE 48 cổng",
+        "unit": "cái",
+        "qty": 1,
+        "formula": "(27 thiết bị + 1 uplink) x (1 + 20%) = 34 cổng, làm tròn cỡ 8/16/24/48",
+        "assumed": false
+      },
+      {
+        "group": "tu_rack",
+        "code": "RACK",
+        "name": "Tủ rack 9U",
+        "unit": "tủ",
+        "qty": 1,
+        "formula": "NVR 1 x 2U + switch 1 x 1U + patch panel 2 x 1U + nguồn 1U + dự phòng 2U = 8U, làm tròn lên cỡ tủ",
+        "assumed": true
+      },
+      {
+        "group": "cap",
+        "code": "CAT6",
+        "name": "Thùng cáp Cat6 305 m",
+        "unit": "thùng",
+        "qty": 2,
+        "formula": "xếp 27 tuyến vào thùng 305 m (first-fit giảm dần)",
+        "assumed": false
+      },
+      {
+        "group": "dau_noi",
+        "code": "RJ45",
+        "name": "Hạt RJ45",
+        "unit": "hạt",
+        "qty": 65,
+        "formula": "27 tuyến x 2 đầu x (1 + 20%), làm tròn lên",
+        "assumed": false
+      },
+      {
+        "group": "day_nhay",
+        "code": "PATCH",
+        "name": "Dây nhảy (patch cord)",
+        "unit": "dây",
+        "qty": 27,
+        "formula": "27 tuyến x 1 dây/tuyến",
+        "assumed": true
+      },
+      {
+        "group": "ong",
+        "code": "PVC",
+        "name": "Ống PVC luồn cáp cây 2,9 m",
+        "unit": "cây",
+        "qty": 73,
+        "formula": "191.8 m đi ống x (1 + 10%) / 2.9 m, làm tròn lên",
+        "assumed": false
+      },
+      {
+        "group": "ong",
+        "code": "CLIP",
+        "name": "Kẹp ống",
+        "unit": "cái",
+        "qty": 240,
+        "formula": "191.8 m đi ống / 0.8 m mỗi kẹp, làm tròn lên",
+        "assumed": false
+      },
+      {
+        "group": "ong",
+        "code": "JBOX",
+        "name": "Hộp nối",
+        "unit": "hộp",
+        "qty": 7,
+        "formula": "191.8 m đi ống / 30 m mỗi hộp, làm tròn lên",
+        "assumed": true
+      },
+      {
+        "group": "ong",
+        "code": "RUOT-GA",
+        "name": "Ruột gà ngoài trời",
+        "unit": "m",
+        "qty": 0.0,
+        "formula": "0 camera ngoài trời x 5 m",
+        "assumed": true
+      },
+      {
+        "group": "ong",
+        "code": "MANG",
+        "name": "Máng cáp đoạn trục dày",
+        "unit": "m",
+        "qty": 4.3,
+        "formula": "tổng chiều dài đoạn đi máng (cáp chung nhiều hơn ống D25 cho phép)",
+        "assumed": false
+      }
+    ],
+    "nvr": {
+      "cameras": 17,
+      "needed": 21,
+      "units": 1,
+      "channels_per_unit": 32,
+      "total_channels": 32
+    },
+    "storage": {
+      "cameras": 17,
+      "days": 30,
+      "bitrate_mbps": 4.0,
+      "tb": 22.032,
+      "tib": 20.0381,
+      "disk_tb": 12.0,
+      "disk_count": 2,
+      "bays": 8,
+      "bays_ok": true
+    },
+    "poe": {
+      "watts": 381.0,
+      "watts_with_spare": 457.2,
+      "spare_pct": 20.0
+    },
+    "switch": {
+      "count": 1,
+      "ports_each": 48,
+      "needed": 34
+    },
+    "rack": {
+      "used_u": 8,
+      "cabinet_u": 9,
+      "patch_panels": 2
+    },
+    "rj45": 65,
+    "patch_cords": 27,
+    "conduit": {
+      "conduit_m": 191.8,
+      "pipes": 73,
+      "clips": 240,
+      "junction_boxes": 7
+    }
+  }
+}

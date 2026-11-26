@@ -1,0 +1,696 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "PRJ-NHA-O-1T",
+    "name": "Nhà ở 1 tầng (mẫu)",
+    "unit": "mm",
+    "ceiling_height_mm": 3000,
+    "north_deg": 0,
+    "source": {
+      "kind": "mau_tu_tao",
+      "note": "Bản vẽ mẫu tự tạo để kiểm thử. Số đo là giả định, không phải hồ sơ thật."
+    },
+    "assumed_fields": [
+      "ceiling_height_mm",
+      "north_deg"
+    ]
+  },
+  "floors": [
+    {
+      "id": "F1",
+      "name": "Tầng 1",
+      "elevation_mm": 0,
+      "rooms": [
+        {
+          "id": "R-PN1",
+          "name": "Phòng ngủ 1",
+          "type": "phong_ngu",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              4000,
+              0
+            ],
+            [
+              4000,
+              4000
+            ],
+            [
+              0,
+              4000
+            ]
+          ],
+          "area_m2": 16.0,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-PN2",
+          "name": "Phòng ngủ 2",
+          "type": "phong_ngu",
+          "polygon": [
+            [
+              5200,
+              0
+            ],
+            [
+              10400,
+              0
+            ],
+            [
+              10400,
+              4000
+            ],
+            [
+              5200,
+              4000
+            ]
+          ],
+          "area_m2": 20.8,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-HL",
+          "name": "Hành lang",
+          "type": "hanh_lang",
+          "polygon": [
+            [
+              4000,
+              0
+            ],
+            [
+              5200,
+              0
+            ],
+            [
+              5200,
+              9600
+            ],
+            [
+              4000,
+              9600
+            ]
+          ],
+          "area_m2": 11.52,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-PK",
+          "name": "Phòng khách",
+          "type": "phong_khach",
+          "polygon": [
+            [
+              0,
+              4000
+            ],
+            [
+              4000,
+              4000
+            ],
+            [
+              4000,
+              9600
+            ],
+            [
+              0,
+              9600
+            ]
+          ],
+          "area_m2": 22.4,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-BEP",
+          "name": "Bếp",
+          "type": "bep",
+          "polygon": [
+            [
+              5200,
+              4000
+            ],
+            [
+              10400,
+              4000
+            ],
+            [
+              10400,
+              6800
+            ],
+            [
+              5200,
+              6800
+            ]
+          ],
+          "area_m2": 14.56,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-WC",
+          "name": "WC",
+          "type": "wc",
+          "polygon": [
+            [
+              5200,
+              6800
+            ],
+            [
+              6800,
+              6800
+            ],
+            [
+              6800,
+              9600
+            ],
+            [
+              5200,
+              9600
+            ]
+          ],
+          "area_m2": 4.48,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-KHO",
+          "name": "Kho",
+          "type": "kho",
+          "polygon": [
+            [
+              6800,
+              6800
+            ],
+            [
+              10400,
+              6800
+            ],
+            [
+              10400,
+              9600
+            ],
+            [
+              6800,
+              9600
+            ]
+          ],
+          "area_m2": 10.08,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "R-SAN",
+          "name": "Cổng và sân trước",
+          "type": "cong_san",
+          "polygon": [
+            [
+              -2000,
+              -5000
+            ],
+            [
+              12400,
+              -5000
+            ],
+            [
+              12400,
+              0
+            ],
+            [
+              -2000,
+              0
+            ]
+          ],
+          "area_m2": 72.0,
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        }
+      ],
+      "walls": [
+        {
+          "id": "W-01",
+          "p1": [
+            0,
+            0
+          ],
+          "p2": [
+            10400,
+            0
+          ],
+          "thickness_mm": 200,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-02",
+          "p1": [
+            10400,
+            0
+          ],
+          "p2": [
+            10400,
+            9600
+          ],
+          "thickness_mm": 200,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-03",
+          "p1": [
+            10400,
+            9600
+          ],
+          "p2": [
+            0,
+            9600
+          ],
+          "thickness_mm": 200,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-04",
+          "p1": [
+            0,
+            9600
+          ],
+          "p2": [
+            0,
+            0
+          ],
+          "thickness_mm": 200,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-05",
+          "p1": [
+            4000,
+            0
+          ],
+          "p2": [
+            4000,
+            9600
+          ],
+          "thickness_mm": 100,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-06",
+          "p1": [
+            5200,
+            0
+          ],
+          "p2": [
+            5200,
+            9600
+          ],
+          "thickness_mm": 100,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-07",
+          "p1": [
+            0,
+            4000
+          ],
+          "p2": [
+            4000,
+            4000
+          ],
+          "thickness_mm": 100,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-08",
+          "p1": [
+            5200,
+            4000
+          ],
+          "p2": [
+            10400,
+            4000
+          ],
+          "thickness_mm": 100,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-09",
+          "p1": [
+            5200,
+            6800
+          ],
+          "p2": [
+            10400,
+            6800
+          ],
+          "thickness_mm": 100,
+          "material": "gach",
+          "confidence": 0.95,
+          "needs_confirmation": false,
+          "assumed_fields": []
+        },
+        {
+          "id": "W-10",
+          "p1": [
+            6800,
+            6800
+          ],
+          "p2": [
+            6800,
+            9600
+          ],
+          "thickness_mm": 75,
+          "material": "vach_nhe",
+          "confidence": 0.8,
+          "needs_confirmation": true,
+          "assumed_fields": []
+        }
+      ],
+      "openings": [
+        {
+          "id": "O-01",
+          "kind": "cua_di",
+          "wall_id": "W-01",
+          "center_mm": [
+            4700,
+            0
+          ],
+          "width_mm": 800,
+          "role": "chinh",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-02",
+          "kind": "cua_so",
+          "wall_id": "W-01",
+          "center_mm": [
+            1500,
+            0
+          ],
+          "width_mm": 1200,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-03",
+          "kind": "cua_so",
+          "wall_id": "W-01",
+          "center_mm": [
+            8000,
+            0
+          ],
+          "width_mm": 1400,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-04",
+          "kind": "cua_di",
+          "wall_id": "W-05",
+          "center_mm": [
+            4000,
+            2000
+          ],
+          "width_mm": 800,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-05",
+          "kind": "cua_di",
+          "wall_id": "W-05",
+          "center_mm": [
+            4000,
+            6000
+          ],
+          "width_mm": 900,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-06",
+          "kind": "cua_di",
+          "wall_id": "W-06",
+          "center_mm": [
+            5200,
+            2000
+          ],
+          "width_mm": 800,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-07",
+          "kind": "cua_di",
+          "wall_id": "W-06",
+          "center_mm": [
+            5200,
+            5400
+          ],
+          "width_mm": 800,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-08",
+          "kind": "cua_di",
+          "wall_id": "W-06",
+          "center_mm": [
+            5200,
+            8200
+          ],
+          "width_mm": 700,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-09",
+          "kind": "cua_di",
+          "wall_id": "W-09",
+          "center_mm": [
+            8600,
+            6800
+          ],
+          "width_mm": 800,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-10",
+          "kind": "cua_di",
+          "wall_id": "W-03",
+          "center_mm": [
+            8000,
+            9600
+          ],
+          "width_mm": 800,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-11",
+          "kind": "cua_so",
+          "wall_id": "W-04",
+          "center_mm": [
+            0,
+            6000
+          ],
+          "width_mm": 1800,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-12",
+          "kind": "cua_so",
+          "wall_id": "W-04",
+          "center_mm": [
+            0,
+            2000
+          ],
+          "width_mm": 1200,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-13",
+          "kind": "cua_so",
+          "wall_id": "W-02",
+          "center_mm": [
+            10400,
+            2000
+          ],
+          "width_mm": 1600,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-14",
+          "kind": "cua_so",
+          "wall_id": "W-02",
+          "center_mm": [
+            10400,
+            5400
+          ],
+          "width_mm": 1200,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        },
+        {
+          "id": "O-15",
+          "kind": "cua_so",
+          "wall_id": "W-03",
+          "center_mm": [
+            2000,
+            9600
+          ],
+          "width_mm": 1400,
+          "role": "phu",
+          "confidence": 0.9,
+          "assumed_fields": []
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "D-01",
+          "p1": [
+            0,
+            0
+          ],
+          "p2": [
+            10400,
+            0
+          ],
+          "value_mm": 10400,
+          "read": true,
+          "confidence": 0.95,
+          "assumed_fields": []
+        },
+        {
+          "id": "D-02",
+          "p1": [
+            10400,
+            0
+          ],
+          "p2": [
+            10400,
+            9600
+          ],
+          "value_mm": 9600,
+          "read": true,
+          "confidence": 0.95,
+          "assumed_fields": []
+        },
+        {
+          "id": "D-03",
+          "p1": [
+            0,
+            0
+          ],
+          "p2": [
+            4000,
+            0
+          ],
+          "value_mm": 4000,
+          "read": true,
+          "confidence": 0.95,
+          "assumed_fields": []
+        },
+        {
+          "id": "D-04",
+          "p1": [
+            4000,
+            9600
+          ],
+          "p2": [
+            5200,
+            9600
+          ],
+          "value_mm": 1200,
+          "read": true,
+          "confidence": 0.95,
+          "assumed_fields": []
+        },
+        {
+          "id": "D-05",
+          "p1": [
+            0,
+            0
+          ],
+          "p2": [
+            0,
+            9600
+          ],
+          "value_mm": 9600,
+          "read": true,
+          "confidence": 0.95,
+          "assumed_fields": []
+        }
+      ],
+      "stairs": [],
+      "risers": [],
+      "rack_candidates": [
+        {
+          "id": "RK-01",
+          "position_mm": [
+            4600,
+            1400
+          ],
+          "room_id": "R-HL",
+          "score": 0.8,
+          "note": "Hành lang gần cửa chính, thuận đi cáp về các camera.",
+          "confidence": 0.85,
+          "assumed_fields": []
+        }
+      ],
+      "assumed_fields": []
+    }
+  ]
+}
