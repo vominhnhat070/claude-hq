@@ -38,6 +38,37 @@ SECRET_ENV_KEYS = ("SECRET_KEY", "CLAUDE_API_KEY", "ANTHROPIC_API_KEY", "ELV_ADM
 MAX_REASONABLE_FLOORS = 3
 FALLBACK_RATIO_SUGGEST = 0.5
 MIN_WALLS_PER_ROOM = 0.5
+MIN_WALL_COVERAGE = 0.5  # tường phủ ít hơn mức này của chu vi phòng thì bản vẽ có thể không vẽ đủ tường
+MIN_ROOMS_FOR_COVERAGE = 3  # ít phòng quá thì tỉ lệ không có ý nghĩa
+
+
+def _wall_coverage(floors: list[dict]) -> tuple[float, int] | None:
+    """(tỉ lệ độ dài tường / nửa tổng chu vi phòng, số phòng). None nếu thiếu dữ liệu hình học.
+
+    Mỗi tường chung của hai phòng nằm trong chu vi của cả hai, nên chia đôi tổng chu vi phòng để so với độ dài tường.
+    """
+    wall_len = 0.0
+    half_perimeter = 0.0
+    rooms = 0
+    for floor in floors:
+        for wall in floor.get("walls", []):
+            try:
+                (x1, y1), (x2, y2) = wall["p1"], wall["p2"]
+            except (KeyError, TypeError, ValueError):
+                continue
+            wall_len += ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        for room in floor.get("rooms", []):
+            poly = room.get("polygon") or []
+            if len(poly) < 3:
+                continue
+            rooms += 1
+            half_perimeter += 0.5 * sum(
+                ((poly[i][0] - poly[i - 1][0]) ** 2 + (poly[i][1] - poly[i - 1][1]) ** 2) ** 0.5
+                for i in range(len(poly))
+            )
+    if rooms < MIN_ROOMS_FOR_COVERAGE or half_perimeter <= 0:
+        return None
+    return wall_len / half_perimeter, rooms
 
 
 def quality_report(result: dict) -> dict:
@@ -54,6 +85,10 @@ def quality_report(result: dict) -> dict:
             reasons.append(f"{fallback}/{rooms} phòng không khép được tường nên chỉ là hình vuông dự phòng.")
         if walls < rooms * MIN_WALLS_PER_ROOM:
             reasons.append(f"Chỉ tìm thấy {walls} tường cho {rooms} phòng.")
+    coverage = _wall_coverage(floors)
+    if coverage is not None and coverage[0] < MIN_WALL_COVERAGE:
+        reasons.append(f"Tường chỉ phủ khoảng {round(coverage[0] * 100)}% chu vi các phòng: bản vẽ có thể không vẽ "
+                       "đủ tường (ví dụ bản vẽ bố trí nội thất).")
     if len(floors) > MAX_REASONABLE_FLOORS:
         reasons.append(f"Tách ra {len(floors)} tầng, có thể do nét tường bị rời rạc.")
     return {"suggest": bool(reasons), "reasons": reasons}

@@ -84,9 +84,15 @@ def is_area_label(text: str) -> bool:
     return bool(_AREA_RE.match(text or ""))
 
 
+_NOT_ROOM_PHRASES = (" mat bang ", " den ", " chum ", " tran ", " cong trinh ", " ghi chu ", " ban ve ", " ty le ")
+
+
 def is_room_label(text: str) -> bool:
-    """Chuỗi có thể là tên phòng: có từ khóa phòng và không phải nhãn diện tích hay số đo."""
+    """Chuỗi có thể là tên phòng: có từ khóa phòng, không phải nhãn diện tích/số đo và không phải chú thích
+    bản vẽ (tên hình, ghi chú đèn, trần...) dù có chứa từ như "bếp" hay "phòng khách"."""
     if not text or not text.strip() or is_area_label(text):
         return False
     folded = " " + fold(text) + " "
+    if any(phrase in folded for phrase in _NOT_ROOM_PHRASES):
+        return False
     return any(marker in folded for marker in _ROOM_MARKERS)

@@ -10,6 +10,7 @@ lưu bằng PUT /api/projects/{id} (khóa "plan" và "analysis"). Xem DATA.md m�
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 import time
@@ -19,10 +20,10 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
-from app.analysis import claude_code, converters, vision
+from app.analysis import autocad_link, claude_code, converters, vision
 from app.analysis.converters import convert_dwg_to_dxf
 from app.analysis.samples import MM_PER_PX, SAMPLE_LABELS, is_sample_file, render_sample_preview, sample_name
 from app.analysis.sandbox import run_worker
@@ -39,6 +40,8 @@ from app.validation import validate_plan
 
 router = APIRouter(prefix="/api", tags=["analysis"])
 SAMPLES_DIR = PROJECT_ROOT / "samples"
+MAX_WALL_BOXES = 5000  # số khung tường tối đa nhận kèm một lần phân tích (tầng điển hình có vài chục)
+MAX_COORD_MM = 10_000_000.0  # 10 km: toạ độ vượt mức này là dữ liệu hỏng
 PREVIEW_CSP = "default-src 'none'; img-src 'self'; style-src 'none'; script-src 'none'"
 PREVIEW_HEADERS = {
     "Content-Security-Policy": PREVIEW_CSP,
@@ -57,6 +60,20 @@ class AnalyzeIn(BaseModel):
     page: int = Field(default=1, ge=1, le=5)
     # "claude_code": phân tích lại DXF bằng Claude Code trên máy này (cần CLAUDE_CODE_ENABLED).
     engine: Literal["claude_code"] | None = None
+    # Khung bao tường AEC đọc từ AutoCAD (tools/read_autocad_walls.py), mm: [[x0, y0, x1, y1], ...].
+    # DXF không ghi loại tường này nên phải đưa kèm. Được lưu cạnh file nên lần phân tích sau không cần gửi lại.
+    wall_boxes: list[list[float]] | None = Field(default=None, max_length=MAX_WALL_BOXES)
+    # true: đọc lại tường từ bản vẽ đang mở trong AutoCAD; false: không tự đọc; bỏ trống: tự đọc khi chưa có tường
+    # lưu cạnh file (chỉ khi máy chủ cấu hình AUTOCAD_PYTHON).
+    read_autocad: bool | None = None
+
+    @field_validator("wall_boxes")
+    @classmethod
+    def _check_boxes(cls, boxes):
+        for box in boxes or []:
+            if len(box) != 4 or any(not math.isfinite(v) or abs(v) > MAX_COORD_MM for v in box):
+                raise ValueError("Mỗi khung tường phải gồm 4 số hợp lệ (x0, y0, x1, y1) theo mm.")
+        return boxes
 
 
 class ValidateIn(BaseModel):
@@ -206,8 +223,35 @@ def analyze(
             folder / f"{body.file_id}.converted.dxf" if meta.get("converted")
             else folder / f"{body.file_id}{meta['ext']}"
         )
-        data = run_worker("dxf-plan", [str(source), str(settings.dxf_max_entities)])
+        worker_args = [str(source), str(settings.dxf_max_entities)]
+        walls_path = folder / f"{body.file_id}.walls.json"
+        if body.wall_boxes is not None:
+            # Gửi danh sách rỗng nghĩa là bỏ tường AutoCAD đã lưu (quay lại tường tự nhận từ nét vẽ).
+            if body.wall_boxes:
+                _write_atomic(walls_path, json.dumps({"walls": body.wall_boxes}).encode("utf-8"))
+            else:
+                walls_path.unlink(missing_ok=True)
+        link_warnings: list[dict] = []
+        want_read = body.read_autocad is True or (
+            body.read_autocad is None and body.wall_boxes is None and not walls_path.is_file()
+        )
+        if want_read and settings.autocad_python:
+            read, reason = autocad_link.read_open_drawing_walls(settings.autocad_python, settings.autocad_read_timeout_s)
+            if read is not None:
+                _write_atomic(walls_path, json.dumps({"walls": read["walls"]}).encode("utf-8"))
+                link_warnings.append({
+                    "code": "walls_read_from_autocad", "severity": "info", "ref": None,
+                    "message": f"Đã đọc {len(read['walls'])} khung tường từ bản vẽ đang mở trong AutoCAD "
+                               f"({read['drawing']}). Kiểm tra đúng là bản vẽ đã tải lên.",
+                })
+            else:
+                link_warnings.append({"code": "autocad_walls_unavailable", "severity": "info", "ref": None,
+                                      "message": f"Không lấy được tường từ AutoCAD: {reason}"})
+        if walls_path.is_file():
+            worker_args.append(str(walls_path))
+        data = run_worker("dxf-plan", worker_args)
         result = dict(data["result"])
+        result["warnings"] = [*result.get("warnings", []), *link_warnings]
         if body.engine == "claude_code":
             return _analyze_with_claude_code(db, user, project, body, source, result, meta, settings)
         if not any(floor["rooms"] for floor in result["plan"]["floors"]):

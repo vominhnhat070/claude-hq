@@ -40,10 +40,13 @@ from app.analysis.limits import (
     cap_warnings,
 )
 from app.analysis.room_types import OUTDOOR_TYPES, classify_room_name, clean_label, fold, is_room_label
+from app.analysis.aec_walls import clean_boxes
 from app.analysis.units import FACTOR_NAMES, UnitsResolution, resolve_units
+from app.analysis.wall_merge import merge_collinear
 
 MAX_ENTITIES_DEFAULT = 200_000
 CELL_MM = 50.0
+MIN_RASTER_WALL_CELLS = 1.5  # tường mỏng hơn mức này (số ô lưới) được nâng lên khi dựng lưới để không rò
 MAX_CELLS = 4_000_000
 MAX_ROOM_AREA_MM2 = 400e6  # 400 m²: vượt mức này coi như loang bị thoát ra ngoài
 DEFAULT_WALL_MM = 100.0
@@ -51,6 +54,19 @@ PAIR_MIN_MM, PAIR_MAX_MM = 50.0, 600.0
 MAX_PAIR_SCAN = 400  # số nét so sánh tối đa khi ghép cặp tường (chặn độ phức tạp bậc hai)
 JOIN_GAP_MM = 3000.0
 DOOR_WIDTH_DEFAULT_MM = 900.0
+MIN_OPENING_MM = 300.0  # định dạng mặt bằng (plan.schema.json) yêu cầu width_mm của cửa từ 300 mm
+# Vách kính thường vẽ bằng polyline chữ nhật rất mỏng (10 mm) trên lớp cửa; cánh cửa cũng là polyline mỏng nhưng
+# một đầu nằm đúng tâm bản lề của cung cửa. Mỏng và dài mà không có bản lề thì là vách kính (giả định).
+GLASS_MAX_THICKNESS_MM = 20.0
+GLASS_MIN_LEN_MM = 1000.0
+# Cửa sổ vẽ bằng block con của block cửa: hình mỏng (dày <= 300 mm), dài 600-3500 mm, tỉ lệ từ 4 trở lên (giả định).
+WINDOW_BLOCK_MAX_THICK_MM = 300.0
+WINDOW_BLOCK_LEN_MM = (600.0, 3500.0)
+WINDOW_BLOCK_MIN_ASPECT = 4.0
+# Cửa, cung cửa, cửa sổ nằm xa mọi tầng quá mức này là của bản vẽ chi tiết đặt ngoài mặt bằng, không thuộc tầng nào.
+ASSUMED_STOREY_HEIGHT_MM = 3600.0  # chiều cao tầng giả định khi bản vẽ không ghi cao độ tầng trên
+DOOR_FLOOR_REACH_MM = 3000.0
+DIM_FLOOR_REACH_MM = 6000.0  # kích thước xa tầng hơn mức này (bản vẽ chi tiết) bị bỏ
 WINDOW_SPREAD_MAX_MM = 600.0
 ENDPOINT_TOL_MM = 80.0
 MARGIN_MM = 1000.0
@@ -143,6 +159,7 @@ class _Wall:
     thickness: float
     poly: list[tuple[float, float]] | None = None
     assumed_thickness: bool = False
+    material: str = "gach"  # "vach_nhe" cho vách kính (định dạng mặt bằng không có loại kính riêng)
 
     def bbox(self) -> tuple[float, float, float, float]:
         if self.poly:
@@ -167,6 +184,8 @@ class _Items:
     site_polys: list[list[tuple[float, float]]] = field(default_factory=list)
     stair_polys: list[list[tuple[float, float]]] = field(default_factory=list)
     dims: list[tuple[float, tuple[float, float], tuple[float, float]]] = field(default_factory=list)
+    glass_walls: list[_Wall] = field(default_factory=list)  # vách kính vẽ bằng polyline mỏng trên lớp cửa
+    windows: list[tuple[tuple[float, float], float]] = field(default_factory=list)  # (tâm, bề rộng) cửa sổ
 
 
 class _Buckets:
@@ -196,8 +215,13 @@ class _Buckets:
         return sorted(found)
 
 
-def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT) -> dict:
-    """Đọc DXF và trả {plan, warnings, scale}. Ném DxfError nếu file hỏng, quá lớn hoặc quá phức tạp."""
+def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT,
+                wall_boxes: list | None = None) -> dict:
+    """Đọc DXF và trả {plan, warnings, scale}. Ném DxfError nếu file hỏng, quá lớn hoặc quá phức tạp.
+
+    wall_boxes: khung bao (x0, y0, x1, y1, mm) của tường AEC đọc từ AutoCAD (DXF không ghi loại tường này).
+    Khi có khung hợp lệ, chúng thay thế toàn bộ tường tự nhận từ nét vẽ.
+    """
     budget = _Budget()
     doc, recovered = _load(path)
     msp = doc.modelspace()
@@ -211,7 +235,9 @@ def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT) -> dict
         warnings.append(_warn("file_recovered",
                               "File DXF có lỗi cấu trúc, đã đọc ở chế độ phục hồi. Kiểm tra lại kết quả.",
                               "warning", None))
-    entities, unreadable_blocks = _flatten(entities)
+    wall_inserts = sum(1 for e in entities if e.dxftype() == "INSERT" and _has(_layer(e), WALL_KEYS))
+    window_boxes: list = []
+    entities, unreadable_blocks = _flatten(entities, windows=window_boxes)
     if unreadable_blocks:
         warnings.append(_warn("blocks_unreadable",
                               f"{unreadable_blocks} block không đọc được nên bị bỏ qua. Kiểm tra lại mặt bằng.",
@@ -224,6 +250,39 @@ def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT) -> dict
     _warn_units(units, declared_code, warnings)
 
     items = _collect(entities, factor, warnings, budget)
+    if not wall_boxes and wall_inserts:
+        wall_length = factor * sum(
+            _entity_length(e) for e in entities
+            if e.dxftype() in ("LINE", "LWPOLYLINE", "POLYLINE") and _has(_layer(e), WALL_KEYS)
+        )
+        if wall_length < MIN_WALL_LAYER_LENGTH_MM:
+            warnings.append(_warn(
+                "aec_walls_missing",
+                f"Lớp tường có {wall_inserts} block nhưng bên trong không có nét tường. Nếu bản vẽ dùng tường "
+                "AutoCAD Architecture (AEC), file DXF không ghi loại tường này nên tường bị thiếu. Hãy xuất DXF "
+                "sau khi chuyển tường thành nét thường (Export to AutoCAD), hoặc đọc tường từ AutoCAD bằng "
+                "tools/read_autocad_walls.py rồi đính kèm.",
+                "warning", None,
+            ))
+    if wall_boxes:
+        rects, skipped = clean_boxes(wall_boxes)
+        if rects and not _walls_match_labels(rects, items.texts):
+            warnings.append(_warn(
+                "walls_mismatch",
+                "Khung tường lấy từ AutoCAD không trùng với vị trí các nhãn phòng trong file DXF (có thể AutoCAD "
+                "đang mở bản vẽ khác). Bỏ qua tường này.", "warning", None,
+            ))
+            rects = []
+        if rects:
+            items.walls = [_rect_wall(r) for r in rects]
+            warnings.append(_warn(
+                "walls_from_autocad",
+                f"{len(rects)} tường lấy từ AutoCAD (tường AEC), thay cho tường tự nhận từ nét vẽ."
+                + (f" Bỏ {skipped} khung quá dày hoặc quá mỏng (tường xiên hoặc cong?)." if skipped else ""),
+                "info", None,
+            ))
+    items.walls.extend(items.glass_walls)  # vách kính vẽ bằng polyline mỏng, kể cả khi tường đã lấy từ AutoCAD
+    items.windows = [((c[0] * factor, c[1] * factor), w * factor) for c, w in window_boxes]
     floors = _build_floors(items, warnings)
 
     plan_floors = []
@@ -307,7 +366,39 @@ MAX_BLOCK_DEPTH = 5
 MAX_FLATTEN_PRIMITIVES = 400_000
 
 
-def _flatten(entities: list, max_primitives: int = MAX_FLATTEN_PRIMITIVES) -> tuple[list, int]:
+def _window_box(entity) -> tuple[tuple[float, float], float] | None:
+    """(tâm, bề rộng) nếu block có dạng cửa sổ: hình mỏng, dài vừa phải, tỉ lệ dài/dày lớn. Ngược lại None.
+
+    Chỉ xét nét LINE và LWPOLYLINE (bỏ chú thích LEADER làm phình hình bao). Tọa độ là toạ độ bản vẽ (chưa đổi đơn vị).
+    """
+    try:
+        children = list(entity.virtual_entities())
+    except Exception:  # noqa: BLE001 - block hỏng
+        return None
+    xs: list[float] = []
+    ys: list[float] = []
+    for child in children:
+        kind = child.dxftype()
+        if kind == "LINE":
+            xs += [child.dxf.start[0], child.dxf.end[0]]
+            ys += [child.dxf.start[1], child.dxf.end[1]]
+        elif kind == "LWPOLYLINE":
+            for x, y in child.get_points(format="xy"):
+                xs.append(x)
+                ys.append(y)
+    if not xs:
+        return None
+    w, h = max(xs) - min(xs), max(ys) - min(ys)
+    thin, long_ = sorted((w, h))
+    if thin <= 0 or thin > WINDOW_BLOCK_MAX_THICK_MM or not WINDOW_BLOCK_LEN_MM[0] <= long_ <= WINDOW_BLOCK_LEN_MM[1]:
+        return None
+    if long_ / thin < WINDOW_BLOCK_MIN_ASPECT:
+        return None
+    return ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2), long_
+
+
+def _flatten(entities: list, max_primitives: int = MAX_FLATTEN_PRIMITIVES,
+             windows: list | None = None) -> tuple[list, int]:
     """Bung các INSERT (block) đệ quy thành nét thật, giữ tọa độ đã biến đổi. Trả (thực thể, số block không đọc được).
 
     - Nét ở layer "0" trong block lấy layer của INSERT (quy ước AutoCAD), nên tường vẽ trong block vẫn nằm đúng layer tường.
@@ -349,6 +440,11 @@ def _flatten(entities: list, max_primitives: int = MAX_FLATTEN_PRIMITIVES) -> tu
         if _has(str(entity.dxf.name), DOOR_KEYS):
             add(entity)
             return
+        if windows is not None and depth >= 1 and _has(layer, DOOR_KEYS):
+            box = _window_box(entity)  # block con mỏng trong block cửa: cửa sổ (không bung ra thành nét)
+            if box is not None:
+                windows.append(box)
+                return
         if depth >= MAX_BLOCK_DEPTH or any(key in _norm(layer) for key in SKIP_BLOCK_LAYER_KEYS):
             return
         try:
@@ -524,6 +620,7 @@ def _collect(entities, factor: float, warnings: list[dict], budget: _Budget) -> 
 
     wall_polys_not_rect = 0
     walls_by_shape = 0
+    thin_door_rects: list[tuple[tuple[float, float, float, float], list]] = []
     for n, e in enumerate(entities):
         if n % 2000 == 0:
             budget.check_time()
@@ -544,8 +641,12 @@ def _collect(entities, factor: float, warnings: list[dict], budget: _Budget) -> 
                 if not closed and len(pts) == 2 and _axis_dir(pts[0], pts[1]):
                     items.axis_lines.append((pts[0], pts[1]))
             elif _has(layer, DOOR_KEYS):
-                for a, b in zip(pts, pts[1:] + (pts[:1] if closed else [])):
-                    items.door_lines.append((a, b))
+                rect = _axis_rect(pts) if closed and len(pts) == 4 else None
+                if rect is not None and min(rect[2] - rect[0], rect[3] - rect[1]) <= GLASS_MAX_THICKNESS_MM:
+                    thin_door_rects.append((rect, pts))  # cánh cửa hay vách kính: phân loại sau khi biết các cung cửa
+                else:
+                    for a, b in zip(pts, pts[1:] + (pts[:1] if closed else [])):
+                        items.door_lines.append((a, b))
             elif _has(layer, STAIR_KEYS) and closed and len(pts) >= 3:
                 items.stair_polys.append(pts)
             elif _has(layer, SITE_KEYS) and closed and len(pts) >= 3:
@@ -606,6 +707,35 @@ def _collect(entities, factor: float, warnings: list[dict], budget: _Budget) -> 
             if value > 0 and p1 is not None and p2 is not None:
                 items.dims.append((value, _pt(p1, factor), _pt(p2, factor)))
 
+    hinges = [(arc[0], arc[1]) for arc in items.door_arcs]  # (tâm bản lề, bán kính = bề rộng cánh)
+    glass = 0
+    for rect, pts in thin_door_rects:
+        x0, y0, x1, y1 = rect
+        horizontal = (x1 - x0) >= (y1 - y0)
+        length = max(x1 - x0, y1 - y0)
+        ends = [(x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2)] if horizontal else [((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1)]
+        # Cánh cửa: một đầu ở bản lề VÀ dài bằng bán kính cung. Vách kính cũng có thể kết thúc ở bản lề (cửa gắn vào
+        # đầu vách) nhưng dài hơn bán kính nhiều.
+        is_leaf = any(
+            math.hypot(e[0] - h[0], e[1] - h[1]) <= ENDPOINT_TOL_MM and abs(length - radius) <= max(30.0, 0.1 * radius)
+            for e in ends for h, radius in hinges
+        )
+        if not is_leaf and length >= GLASS_MIN_LEN_MM:
+            wall = _rect_wall(rect)
+            wall.material = "vach_nhe"
+            wall.assumed_thickness = True
+            items.glass_walls.append(wall)
+            glass += 1
+        else:  # cánh cửa hoặc mảnh ngắn: giữ như nét cửa
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                items.door_lines.append((a, b))
+    if glass:
+        warnings.append(_warn(
+            "glass_walls",
+            f"{glass} vách kính (polyline mỏng trên lớp cửa) được dựng thành tường vật liệu vach_nhe. "
+            "Kiểm tra lại đúng là vách kính.",
+            "info", None,
+        ))
     if walls_by_shape:
         warnings.append(_warn(
             "walls_by_shape",
@@ -810,9 +940,11 @@ class _Floor:
     bbox: tuple[float, float, float, float]
     name: str | None = None
     elevation: float | None = None
+    elevation_from_storey: bool = False  # cao độ giả định = tầng dưới + chiều cao tầng điển hình
     columns: list[list[tuple[float, float]]] = field(default_factory=list)
     axes_x: list[float] = field(default_factory=list)  # trục đứng (giá trị x, mm)
     axes_y: list[float] = field(default_factory=list)  # trục ngang (giá trị y, mm)
+    windows: list[tuple[tuple[float, float], float]] = field(default_factory=list)
 
 
 def _bbox_of(points, boxes=()) -> tuple[float, float, float, float]:
@@ -923,9 +1055,17 @@ def _build_floors(items: _Items, warnings: list[dict]) -> list[_Floor]:
     for text in items.texts:
         level = _LEVEL_RE.match(text[0])
         if level:
-            floor = nearest((text[1], text[2], text[1], text[2]))
+            point = (text[1], text[2], text[1], text[2])
+            floor = nearest(point)
+            if _gap(point, floor.bbox) > DOOR_FLOOR_REACH_MM:
+                continue  # ký hiệu cao độ ở bản vẽ chi tiết/mặt cắt ngoài mặt bằng, không thuộc tầng nào
             if floor.elevation is None:
                 floor.elevation = float(level.group(1).replace(",", ".")) * 1000.0
+    # Tầng không có ký hiệu cao độ: giả định cao hơn tầng dưới một chiều cao tầng điển hình (có cảnh báo, cần xác nhận).
+    for lower, upper in zip(floors, floors[1:]):
+        if upper.elevation is None and lower.elevation is not None:
+            upper.elevation = lower.elevation + ASSUMED_STOREY_HEIGHT_MM
+            upper.elevation_from_storey = True
     for poly in items.columns:
         nearest(_bbox_of(poly)).columns.append(poly)
     for a, b in items.axis_lines:
@@ -942,27 +1082,59 @@ def _build_floors(items: _Items, warnings: list[dict]) -> list[_Floor]:
     for poly in items.stair_polys:
         nearest(_bbox_of(poly)).stair_polys.append(poly)
     for value, p1, p2 in items.dims:
-        nearest((p1[0], p1[1], p1[0], p1[1])).dims.append((value, p1, p2))
+        dim_box = (min(p1[0], p2[0]), min(p1[1], p2[1]), max(p1[0], p2[0]), max(p1[1], p2[1]))
+        floor = nearest(dim_box)
+        if _gap(dim_box, floor.bbox) > DIM_FLOOR_REACH_MM:
+            continue  # kích thước của bản vẽ chi tiết ngoài mặt bằng: không vẽ, tránh đường chéo dài
+        floor.dims.append((value, p1, p2))
+    outside = 0
+
+    def floor_of(box) -> _Floor | None:
+        """Tầng gần nhất, hoặc None khi xa mọi tầng quá DOOR_FLOOR_REACH_MM (bản vẽ chi tiết ngoài mặt bằng)."""
+        nonlocal outside
+        floor = nearest(box)
+        if _gap(box, floor.bbox) > DOOR_FLOOR_REACH_MM:
+            outside += 1
+            return None
+        return floor
+
     for arc in items.door_arcs:
-        nearest((arc[0][0], arc[0][1], arc[0][0], arc[0][1])).door_arcs.append(arc)
+        floor = floor_of((arc[0][0], arc[0][1], arc[0][0], arc[0][1]))
+        if floor is not None:
+            floor.door_arcs.append(arc)
     for line in items.door_lines:
         box = (min(line[0][0], line[1][0]), min(line[0][1], line[1][1]),
                max(line[0][0], line[1][0]), max(line[0][1], line[1][1]))
-        nearest(box).door_lines.append(line)
+        floor = floor_of(box)
+        if floor is not None:
+            floor.door_lines.append(line)
     for block in items.door_blocks:
-        nearest((block[1][0], block[1][1], block[1][0], block[1][1])).door_blocks.append(block)
+        floor = floor_of((block[1][0], block[1][1], block[1][0], block[1][1]))
+        if floor is not None:
+            floor.door_blocks.append(block)
+    for window in items.windows:
+        floor = floor_of((window[0][0], window[0][1], window[0][0], window[0][1]))
+        if floor is not None:
+            floor.windows.append(window)
+    if outside:
+        warnings.append(_warn(
+            "door_outside_floor",
+            f"Bỏ {outside} cung, nét cửa hoặc cửa sổ nằm xa mọi mặt bằng (thường là bản vẽ chi tiết đặt ngoài).",
+            "info", None,
+        ))
     return floors
 
 
 def _build_floor(index: int, floor: _Floor, all_floors: list[_Floor], warnings: list[dict],
                  budget: _Budget) -> dict:
     fid = f"F{index}"
-    elevation_assumed = floor.elevation is None
+    elevation_assumed = floor.elevation is None or floor.elevation_from_storey
     elevation = floor.elevation if floor.elevation is not None else 0.0
     name = floor.name or f"Tầng {index}"
     if elevation_assumed:
-        warnings.append(_warn("elevation_assumed",
-                              f"{name}: không đọc được cao độ, đặt 0 mm (giả định).", "info", fid))
+        how = (f"đặt bằng tầng dưới cộng {ASSUMED_STOREY_HEIGHT_MM:.0f} mm (giả định)" if floor.elevation_from_storey
+               else "đặt 0 mm (giả định)")
+        warnings.append(_warn("elevation_assumed", f"{name}: không đọc được cao độ, {how}.", "info", fid))
 
     grid = _Grid(floor, budget)
     doors = _closure_segments_for(floor)
@@ -975,6 +1147,7 @@ def _build_floor(index: int, floor: _Floor, all_floors: list[_Floor], warnings: 
     grid.block_segments(barriers)
     grid.block_segments([seg[2] for seg in doors if seg[2] is not None])
     grid.rasterize_walls()
+    grid.block_segments(_window_closures(floor))
     for poly in floor.columns:  # cột chặn loang phòng, không đưa vào danh sách tường
         grid._fill_poly(poly, 0.0)
     rooms = grid.rooms_for_texts(floor, fid, warnings)
@@ -1031,6 +1204,38 @@ def _empty_floor() -> dict:
             "assumed_fields": ["elevation_mm"]}
 
 
+BRIDGE_GAP_MM = 3600.0  # khe tối đa giữa hai đầu tường thẳng hàng được nối khi phòng không khép được (giả định)
+BRIDGE_MIN_DOOR_LINE_MM = 450.0  # nét cửa thẳng ngắn hơn mức này (cạnh khung 10 mm) không dùng để nối khe tường
+BRIDGE_CORNER_MM = 800.0  # khe tối đa giữa đầu tường và tường vuông góc (góc hở) được nối
+BRIDGE_LINE_TOL_MM = 60.0  # hai tường cùng đường khi tim lệch nhau không quá mức này
+WINDOW_WALL_REACH_MM = 600.0  # cửa sổ cách đường tim tường gần nhất tối đa bấy nhiêu mới coi là nằm trên tường đó
+
+
+def _window_closures(floor: _Floor) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Cửa sổ là khe trên tường: đóng lại bằng đoạn dọc đường tim tường gần nhất để vùng khép kín không bị hở."""
+    out = []
+    for (cx, cy), width in getattr(floor, "windows", []):
+        best = None
+        for wall in floor.walls:
+            if not (wall.p1 and wall.p2):
+                continue
+            d = _seg_dist((cx, cy), wall.p1, wall.p2)
+            if d <= WINDOW_WALL_REACH_MM and (best is None or d < best[0]):
+                best = (d, wall)
+        if best is None:
+            continue
+        (x1, y1), (x2, y2) = best[1].p1, best[1].p2
+        length = math.hypot(x2 - x1, y2 - y1)
+        if length < 1e-6:
+            continue
+        ux, uy = (x2 - x1) / length, (y2 - y1) / length
+        t = (cx - x1) * ux + (cy - y1) * uy  # chiếu tâm cửa sổ lên đường tim tường
+        px, py = x1 + t * ux, y1 + t * uy
+        h = width / 2 + 50
+        out.append(((px - h * ux, py - h * uy), (px + h * ux, py + h * uy)))
+    return out
+
+
 def _closure_segments_for(floor: _Floor):
     return _closure_segments(_Items(door_arcs=floor.door_arcs, door_lines=floor.door_lines))
 
@@ -1052,13 +1257,16 @@ def _plan_walls(fid: str, walls: list[_Wall], warnings: list[dict]) -> list[dict
             "p1": _p(wall.p1),
             "p2": _p(wall.p2),
             "thickness_mm": round(thickness, 1),
-            "material": "gach",
+            "material": wall.material,
             "confidence": 0.7 if assumed else 0.85,
-            "needs_confirmation": assumed,
+            "needs_confirmation": assumed or wall.material != "gach",
             "assumed_fields": (["thickness_mm"] if assumed else []) + ["material"],
         })
     if walls and not out:
         warnings.append(_warn("no_walls", "Không dựng được đoạn tường nào.", "warning", fid))
+    out = merge_collinear(out)  # nối tường bị đứt bởi khe nhỏ (trụ, đầu vách) thành tường liền
+    for seq, wall in enumerate(out, start=1):
+        wall["id"] = f"W-{fid}-{seq:03d}"
     return out
 
 
@@ -1091,7 +1299,11 @@ def _openings(fid, floor, doors, plan_walls, warnings, barriers) -> list[dict]:
         kind = "cua_so" if ("window" in _norm(name) or "so" in _norm(name).split()) else "cua_di"
         candidates.append((kind, pos, DOOR_WIDTH_DEFAULT_MM, True))
     wall_index = _wall_index(plan_walls)
+    narrow = 0
     for kind, center, width, assumed in candidates:
+        if width < MIN_OPENING_MM:
+            narrow += 1
+            continue
         wall = _nearest_wall(center, plan_walls, wall_index)
         if wall is None:
             warnings.append(_warn("opening_no_wall", "Có cửa không nằm trên tường nào, bỏ qua.",
@@ -1108,6 +1320,9 @@ def _openings(fid, floor, doors, plan_walls, warnings, barriers) -> list[dict]:
             "assumed_fields": ["width_mm"] if assumed else [],
         })
     for kind, center, width, _used in _window_groups(barriers):
+        if width < MIN_OPENING_MM:
+            narrow += 1
+            continue
         wall = _nearest_wall(center, plan_walls, wall_index)
         if wall is None:
             continue
@@ -1121,7 +1336,65 @@ def _openings(fid, floor, doors, plan_walls, warnings, barriers) -> list[dict]:
             "confidence": 0.8,
             "assumed_fields": [],
         })
+    for center, width in getattr(floor, "windows", []):
+        if width < MIN_OPENING_MM:
+            narrow += 1
+            continue
+        wall = _nearest_wall(center, plan_walls, wall_index)
+        if wall is None:
+            warnings.append(_warn("opening_no_wall", "Có cửa không nằm trên tường nào, bỏ qua.", "info", fid))
+            continue
+        out.append({
+            "id": f"O-{fid}-{len(out) + 1:02d}",
+            "kind": "cua_so",
+            "wall_id": wall["id"],
+            "center_mm": _p(center),
+            "width_mm": round(width, 1),
+            "role": "phu",
+            "confidence": 0.75,
+            "assumed_fields": [],
+        })
+    if narrow:
+        warnings.append(_warn(
+            "opening_too_narrow",
+            f"Bỏ {narrow} nét cửa hẹp hơn {MIN_OPENING_MM:g} mm (mảnh khung cửa hoặc nét vụn, không phải cửa).",
+            "info", fid,
+        ))
+    before = len(out)
+    out = _dedupe_openings(out)
+    for seq, opening in enumerate(out, start=1):
+        opening["id"] = f"O-{fid}-{seq:02d}"
+    if len(out) < before:
+        warnings.append(_warn(
+            "opening_merged",
+            f"Gộp {before - len(out)} cửa chồng lên nhau (nhiều cung hoặc nét của cùng một cửa).",
+            "info", fid,
+        ))
     return out
+
+
+def _dedupe_openings(openings: list[dict]) -> list[dict]:
+    """Gộp các cửa cùng loại có tâm gần nhau (một cửa vẽ bằng nhiều cung hoặc block chồng lên nhau): giữ cái rộng nhất.
+
+    Hai cửa gần nhau khi khoảng cách tâm không quá nửa bề rộng của cửa rộng hơn (và ít nhất MIN_OPENING_MM / 2).
+    Hai cánh của cửa đôi đặt cách nhau cả bề rộng cánh nên không bị gộp (mỗi cánh một cửa).
+    """
+    kept: list[dict] = []
+    for opening in sorted(openings, key=lambda o: -o["width_mm"]):
+        cx, cy = opening["center_mm"]
+        duplicate = False
+        for other in kept:
+            if other["kind"] != opening["kind"]:
+                continue
+            ox, oy = other["center_mm"]
+            if math.hypot(cx - ox, cy - oy) <= max(MIN_OPENING_MM / 2, 0.5 * other["width_mm"]):
+                duplicate = True
+                break
+        if not duplicate:
+            kept.append(opening)
+    order = {id(o): i for i, o in enumerate(openings)}
+    kept.sort(key=lambda o: order[id(o)])
+    return kept
 
 
 def _window_groups(lines):
@@ -1210,6 +1483,22 @@ def _p(point) -> list[float]:
     return [round(float(point[0]), 1), round(float(point[1]), 1)]
 
 
+WALL_LABEL_MATCH_RATIO = 0.5  # ít nhất ngần này nhãn phòng phải nằm trong khung tường AutoCAD (mở rộng 3 m)
+
+
+def _walls_match_labels(rects, texts) -> bool:
+    """Tường AutoCAD có cùng bản vẽ với DXF không: phần lớn nhãn phòng phải nằm gần vùng tường. Không có nhãn thì tin."""
+    labels = [t for t in texts if is_room_label(t[0])]
+    if not labels:
+        return True
+    x0 = min(r[0] for r in rects) - DOOR_FLOOR_REACH_MM
+    y0 = min(r[1] for r in rects) - DOOR_FLOOR_REACH_MM
+    x1 = max(r[2] for r in rects) + DOOR_FLOOR_REACH_MM
+    y1 = max(r[3] for r in rects) + DOOR_FLOOR_REACH_MM
+    inside = sum(1 for t in labels if x0 <= t[1] <= x1 and y0 <= t[2] <= y1)
+    return inside / len(labels) >= WALL_LABEL_MATCH_RATIO
+
+
 def _warn(code: str, message: str, severity: str, ref: str | None) -> dict:
     return {"code": code, "message": message, "severity": severity, "ref": ref}
 
@@ -1271,8 +1560,12 @@ class _Grid:
 
     # vẽ tường
     def rasterize_walls(self) -> None:
+        min_band = MIN_RASTER_WALL_CELLS * self.cell
         for wall in self.floor.walls:
-            if wall.poly:
+            if wall.p1 and wall.p2 and wall.thickness < min_band:
+                # Vách kính 10 mm mỏng hơn ô lưới: chỉ chặn ô có tâm trong hình tường nên sẽ rò. Nâng lên độ dày tối thiểu.
+                self._fill_band(wall.p1, wall.p2, min_band)
+            elif wall.poly:
                 self._fill_poly(wall.poly, wall.thickness)
             elif wall.p1 and wall.p2:
                 self._fill_band(wall.p1, wall.p2, wall.thickness)
@@ -1323,6 +1616,7 @@ class _Grid:
         seeds = [t for t in floor.texts if is_room_label(t[0])]
         results: list[dict | None] = [None] * len(seeds)
         pending: list[tuple[int, str, float, float, float]] = []  # nhãn chưa khép được tường
+        flooded: list[tuple] = []  # (vị trí nhãn, tên, x, y, ô loang được)
         for pos, (label, x, y, height) in enumerate(seeds):
             name = clean_label(label, 200)
             if not name:
@@ -1337,11 +1631,29 @@ class _Grid:
             if cells is None:
                 pending.append((pos, name, x, y, height))
                 continue
-            if any(self.owner[k] != -1 for k in cells):
-                warnings.append(_warn("room_duplicate", f"Phòng '{name}' trùng vùng với nhãn khác, bỏ qua.",
-                                      "info", fid))
-                continue
-            results[pos] = self._claim(cells, name, axis_cell=False)
+            flooded.append((pos, name, x, y, cells))
+
+        # Nhiều nhãn chung một vùng khép kín: phòng có cửa/tường hở nên dính vào hành lang. Bước 1: nhãn một mình
+        # trong vùng của nó là phòng. Bước 2: các nhãn dính nhau được loang lại với khe tường thẳng hàng đã nối
+        # (cửa phòng đóng lại), nhãn nào tách được thì thành phòng. Bước 3: phần còn dính (hành lang nhiều nhãn)
+        # chia bằng đường cắt thẳng giữa các nhãn, không dùng đường xiên.
+        merged = self._claim_singles(flooded, results, warnings, fid, bridged=False)
+        if merged:
+            bridges = self._gap_bridges()
+            if bridges:
+                saved = bytearray(self.blocked)
+                self.block_segments(bridges)
+                again = []
+                for pos, name, x, y, cells in merged:
+                    redo = self._flood(x, y)
+                    again.append((pos, name, x, y, redo if redo is not None else cells))
+                self.blocked = saved
+                merged = self._claim_singles(again, results, warnings, fid, bridged=True)
+            self._split_groups(merged, results, warnings, fid)
+
+        # Lối đi không có ký hiệu cửa (cửa kính, vòm): nối khe giữa hai đầu tường thẳng hàng rồi loang lại.
+        if pending:
+            pending = self._flood_bridged(pending, results, warnings, fid)
 
         # Tường không khép kín (mặt bằng mở, vách kính): loang trong ô lưới trục chứa nhãn, sau khi các phòng
         # khép kín đã nhận ô của mình. Nhiều nhãn chung một ô trục thì chia ô theo nhãn gần nhất.
@@ -1365,6 +1677,155 @@ class _Grid:
                                   "dùng hình chữ nhật quanh nhãn. Cần xác nhận.", "warning", fid))
             results[pos] = self._record(name, box, 0.4, True, ["polygon"], None)
         return [r for r in results if r is not None]
+
+    def _claim_singles(self, flooded, results, warnings, fid, bridged: bool) -> list[tuple]:
+        """Nhận các nhãn đứng một mình trong vùng của nó. Trả về các nhãn còn chung vùng với nhãn khác."""
+        by_region: dict[tuple[int, int], list[tuple]] = {}
+        for item in flooded:
+            by_region.setdefault((min(item[4]), len(item[4])), []).append(item)
+        rest: list[tuple] = []
+        for group in by_region.values():
+            cells = group[0][4]
+            if any(self.owner[k] != -1 for k in cells):
+                if bridged:
+                    rest.extend(group)  # vùng đã bị phòng khác nhận: để bước chia xử lý
+                    continue
+                for _pos, name, _x, _y, _c in group:
+                    warnings.append(_warn("room_duplicate", f"Phòng '{name}' trùng vùng với nhãn khác, bỏ qua.",
+                                          "info", fid))
+                continue
+            if len(group) > 1:
+                rest.extend(group)
+                continue
+            pos, name = group[0][0], group[0][1]
+            results[pos] = self._claim(cells, name, axis_cell=False)
+            if bridged:
+                results[pos]["bridged"] = True
+                warnings.append(_warn("room_gap_bridged",
+                                      f"Phòng '{name}': cửa/tường có khe hở thông ra vùng khác, đã nối khe để tách phòng. "
+                                      "Cần xác nhận.", "warning", fid))
+        return rest
+
+    def _split_groups(self, rest: list[tuple], results, warnings, fid) -> None:
+        """Nhiều nhãn còn chung một vùng: chia bằng đường cắt thẳng (ngang hoặc đứng) ở giữa hai nhãn."""
+        by_region: dict[tuple[int, int], list[tuple]] = {}
+        for item in rest:
+            by_region.setdefault((min(item[4]), len(item[4])), []).append(item)
+        for group in by_region.values():
+            cells = [k for k in group[0][4] if self.owner[k] == -1]
+            if not cells:
+                continue
+            parts: list[list[int]] = [[] for _ in group]
+            for k in cells:
+                cx, cy = self.center(k % self.nx, k // self.nx)
+                parts[self._side_of(group, cx, cy)].append(k)
+            for (pos, name, _x, _y, _c), part in zip(group, parts):
+                if not part:
+                    continue
+                results[pos] = self._claim(part, name, axis_cell=False)
+                results[pos]["split"] = True
+                warnings.append(_warn("room_split",
+                                      f"Phòng '{name}': vùng khép kín có {len(group)} nhãn, chia bằng đường cắt thẳng "
+                                      "giữa các nhãn. Cần xác nhận ranh giới.", "info", fid))
+
+    @staticmethod
+    def _side_of(group, cx: float, cy: float) -> int:
+        """Nhãn sở hữu điểm (cx, cy): mỗi cặp nhãn cắt theo phương hai nhãn cách xa hơn. Không nhãn nào thỏa
+        mọi cặp (3 nhãn trở lên) thì lấy nhãn gần nhất."""
+        for g, (_p, _n, x, y, _c) in enumerate(group):
+            ok = True
+            for h, (_p2, _n2, rx, ry, _c2) in enumerate(group):
+                if h == g:
+                    continue
+                if abs(rx - x) >= abs(ry - y):
+                    ok = abs(cx - x) <= abs(cx - rx)
+                else:
+                    ok = abs(cy - y) <= abs(cy - ry)
+                if not ok:
+                    break
+            if ok:
+                return g
+        return min(range(len(group)), key=lambda g: (group[g][2] - cx) ** 2 + (group[g][3] - cy) ** 2)
+
+    def _gap_bridges(self) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+        """Đoạn nối hai đầu tường ngang (hoặc đứng) thẳng hàng cách nhau không quá BRIDGE_GAP_MM."""
+        lines: dict[str, list[tuple[float, float, float]]] = {"h": [], "v": []}
+        for wall in self.floor.walls:
+            if not (wall.p1 and wall.p2):
+                continue
+            (x1, y1), (x2, y2) = wall.p1, wall.p2
+            if abs(y1 - y2) <= 1.0 and abs(x1 - x2) > 1.0:
+                lines["h"].append((y1, min(x1, x2), max(x1, x2)))
+            elif abs(x1 - x2) <= 1.0 and abs(y1 - y2) > 1.0:
+                lines["v"].append((x1, min(y1, y2), max(y1, y2)))
+        # Tấm cửa cố định/khung cửa nằm trên đường tường cũng là một phần của hàng tường (cửa đi kính vào showroom).
+        for a, b in self.floor.door_lines:
+            (x1, y1), (x2, y2) = a, b
+            if abs(y1 - y2) <= 1.0 and abs(x1 - x2) >= BRIDGE_MIN_DOOR_LINE_MM:
+                lines["h"].append((y1, min(x1, x2), max(x1, x2)))
+            elif abs(x1 - x2) <= 1.0 and abs(y1 - y2) >= BRIDGE_MIN_DOOR_LINE_MM:
+                lines["v"].append((x1, min(y1, y2), max(y1, y2)))
+        corner: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        # Góc hở: đầu tường chạm gần (không quá BRIDGE_CORNER_MM) thân một tường vuông góc thì nối vào tường đó.
+        for h_coord, x0, x1 in lines["h"]:
+            for v_coord, y0, y1 in lines["v"]:
+                if not (y0 - BRIDGE_CORNER_MM <= h_coord <= y1 + BRIDGE_CORNER_MM):
+                    continue
+                if 0 < v_coord - x1 <= BRIDGE_CORNER_MM:
+                    corner.append(((x1, h_coord), (v_coord, h_coord)))
+                elif 0 < x0 - v_coord <= BRIDGE_CORNER_MM:
+                    corner.append(((v_coord, h_coord), (x0, h_coord)))
+        for v_coord, y0, y1 in lines["v"]:
+            for h_coord, x0, x1 in lines["h"]:
+                if not (x0 - BRIDGE_CORNER_MM <= v_coord <= x1 + BRIDGE_CORNER_MM):
+                    continue
+                if 0 < h_coord - y1 <= BRIDGE_CORNER_MM:
+                    corner.append(((v_coord, y1), (v_coord, h_coord)))
+                elif 0 < y0 - h_coord <= BRIDGE_CORNER_MM:
+                    corner.append(((v_coord, h_coord), (v_coord, y0)))
+        out = corner + [(a, b) for a, b in self.floor.door_lines
+               if (abs(a[1] - b[1]) <= 1.0 and abs(a[0] - b[0]) >= BRIDGE_MIN_DOOR_LINE_MM)
+               or (abs(a[0] - b[0]) <= 1.0 and abs(a[1] - b[1]) >= BRIDGE_MIN_DOOR_LINE_MM)]
+        for orient, items in lines.items():
+            items.sort()
+            groups: list[list[tuple[float, float, float]]] = []
+            for it in items:
+                if groups and it[0] - groups[-1][-1][0] <= BRIDGE_LINE_TOL_MM:
+                    groups[-1].append(it)
+                else:
+                    groups.append([it])
+            for group in groups:
+                coord = sum(g[0] for g in group) / len(group)
+                spans = sorted((g[1], g[2]) for g in group)
+                reach = spans[0][1]
+                for start, end in spans[1:]:
+                    if 0 < start - reach <= BRIDGE_GAP_MM:
+                        a, b = ((reach, coord), (start, coord)) if orient == "h" else ((coord, reach), (coord, start))
+                        out.append((a, b))
+                    reach = max(reach, end)
+        return out
+
+    def _flood_bridged(self, pending, results, warnings, fid):
+        """Loang lại các nhãn chưa khép với khe thẳng hàng được nối. Trả danh sách nhãn vẫn chưa khép."""
+        bridges = self._gap_bridges()
+        if not bridges:
+            return pending
+        saved = bytearray(self.blocked)
+        self.block_segments(bridges)
+        still = []
+        for item in pending:
+            pos, name, x, y, _height = item
+            cells = self._flood(x, y)
+            if cells is None or any(self.owner[k] != -1 for k in cells):
+                still.append(item)
+                continue
+            results[pos] = self._claim(cells, name, axis_cell=False)
+            results[pos]["bridged"] = True
+            warnings.append(_warn("room_gap_bridged",
+                                  f"Phòng '{name}': tường có khe hở, đã nối khe thẳng hàng (≤ {BRIDGE_GAP_MM / 1000:.1f} m) "
+                                  "để khép vùng. Cần xác nhận.", "warning", fid))
+        self.blocked = saved  # khe chỉ dùng để tách vùng, không đưa vào bản đồ tường
+        return still
 
     def _claim(self, cells: list[int], name: str, axis_cell: bool) -> dict:
         room_id = len(self.room_meta)
@@ -1488,6 +1949,10 @@ class _Grid:
             area_m2 = sum(_signed_area(loop) for loop in loops) * self.cell * self.cell / 1e6
         if room.get("axis_cell"):  # dựng theo ô lưới trục: gần đúng, cần người dùng xác nhận
             return self._record(room["name"], poly, 0.6, True, ["polygon"], area_m2)
+        if room.get("split"):  # vùng chung nhiều nhãn: ranh giới chia theo nhãn gần nhất
+            return self._record(room["name"], poly, 0.75, True, [], area_m2)
+        if room.get("bridged"):  # tường có khe được nối: vùng khép nhờ giả định, cần xác nhận
+            return self._record(room["name"], poly, 0.7, True, [], area_m2)
         return self._record(room["name"], poly, 0.85, False, [], area_m2)
 
     def _to_mm(self, p) -> tuple[float, float]:

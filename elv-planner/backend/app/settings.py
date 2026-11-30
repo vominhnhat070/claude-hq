@@ -66,6 +66,9 @@ class Settings(BaseSettings):
     claude_code_exe: str = ""  # trống thì tìm "claude" trong PATH
     claude_code_model: str = ""  # trống thì dùng model mặc định của Claude Code
     claude_code_timeout_s: int = Field(default=900, ge=60, le=3600)
+    # Đọc tường AEC từ bản vẽ đang mở trong AutoCAD trên máy này (cần pywin32). Trống thì tắt.
+    autocad_python: str = ""
+    autocad_read_timeout_s: int = Field(default=120, ge=10, le=600)
 
     database_url: str = ""
     data_dir: str = "data"

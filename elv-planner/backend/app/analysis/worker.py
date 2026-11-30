@@ -2,7 +2,7 @@
 
 Tác vụ:
   dxf-prepare <file> <png_xem_truoc> <so_thuc_the_toi_da>   kiểm tra DXF, vẽ ảnh xem trước
-  dxf-plan    <file> <so_thuc_the_toi_da>                    đọc DXF thành mặt bằng
+  dxf-plan    <file> <so_thuc_the_toi_da> [tuong.json]       đọc DXF thành mặt bằng (tệp tường AutoCAD tùy chọn)
   image-prepare <file> <png_xem_truoc> <toi_da_diem_anh> <px_xem_truoc>
   image-tiles <file> <thu_muc_ra> <toi_da_diem_anh> <canh_toi_da> <so_o_toi_da>
                                                               giải mã ảnh, cắt ô cho AI (ghi tile-N.png)
@@ -96,11 +96,31 @@ def _task_dxf_prepare(path: Path, out: Path, max_entities: int) -> dict:
     return {"ok": True, "entities": count, "preview": True}
 
 
-def _task_dxf_plan(path: Path, max_entities: int) -> dict:
+MAX_WALL_BOXES_BYTES = 2 * 1024 * 1024  # tệp khung tường đọc từ AutoCAD: vài trăm khung, nhỏ hơn nhiều mức này
+
+
+def _load_wall_boxes(path: Path | None) -> list | None:
+    """Đọc tệp JSON khung tường {"walls": [[x0, y0, x1, y1], ...]}. Tệp hỏng hoặc quá lớn thì ném ValueError."""
+    if path is None:
+        return None
+    try:
+        if path.stat().st_size > MAX_WALL_BOXES_BYTES:
+            raise ValueError("Tệp tường lấy từ AutoCAD quá lớn.")
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError("Không đọc được tệp tường lấy từ AutoCAD.") from None
+    boxes = data.get("walls") if isinstance(data, dict) else None
+    if not isinstance(boxes, list):
+        raise ValueError("Tệp tường lấy từ AutoCAD phải có dạng {\"walls\": [[x0, y0, x1, y1], ...]}.")
+    return boxes
+
+
+def _task_dxf_plan(path: Path, max_entities: int, boxes_path: Path | None = None) -> dict:
     from app.analysis.dxf_reader import DxfError, analyze_dxf
 
+    wall_boxes = _load_wall_boxes(boxes_path)
     try:
-        result = analyze_dxf(path, max_entities=max_entities)
+        result = analyze_dxf(path, max_entities=max_entities, wall_boxes=wall_boxes)
     except DxfError as exc:
         return _fail(str(exc))
     return {"ok": True, "result": result}
@@ -215,7 +235,8 @@ def main(argv: list[str]) -> int:
         if task == "dxf-prepare":
             return _emit(_task_dxf_prepare(Path(args[0]), Path(args[1]), int(args[2])))
         if task == "dxf-plan":
-            return _emit(_task_dxf_plan(Path(args[0]), int(args[1])))
+            boxes_path = Path(args[2]) if len(args) > 2 else None
+            return _emit(_task_dxf_plan(Path(args[0]), int(args[1]), boxes_path))
         if task == "image-prepare":
             return _emit(_task_image_prepare(Path(args[0]), Path(args[1]), int(args[2]), int(args[3])))
         if task == "image-tiles":
