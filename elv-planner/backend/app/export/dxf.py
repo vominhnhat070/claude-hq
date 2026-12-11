@@ -2,11 +2,11 @@
 
 Layer:
   mặt bằng  MB-TUONG (tường), MB-CUA (cửa đi, cửa sổ), MB-TEN-PHONG (tên và diện tích phòng),
-            MB-KICH-THUOC (kích thước), MB-CAU-THANG, MB-KHUNG (khung tên, chú giải, tên tầng, hướng Bắc)
+            MB-CAU-THANG, MB-KHUNG (khung tên, chú giải, tên tầng, hướng Bắc)
   thiết bị  ELV-CAMERA (camera, đỏ), ELV-WIFI (AP, xanh), ELV-RACK (tủ rack, tím)
   đường cáp ELV-CAP CAMERA (đỏ), ELV-CAP WIFI (xanh) - polyline, nhãn tên và chiều dài
 
-Bản vẽ không có vùng nhìn camera và vùng phủ wifi (theo yêu cầu người dùng). Ký hiệu camera và AP đọc từ
+Bản vẽ không có đường kích thước, vùng nhìn camera và vùng phủ wifi (theo yêu cầu người dùng). Ký hiệu camera và AP đọc từ
 symbols.json (lấy từ block CameraDome và AccessPoint trong bản vẽ của người dùng, đơn vị mm).
 
 Tên layer có dấu cách theo yêu cầu gốc (layer_style="space"). layer_style="underscore" đổi dấu cách thành gạch dưới,
@@ -36,7 +36,6 @@ LAYER_SPEC = {
     "wall": ("MB-TUONG", 8),
     "door": ("MB-CUA", 3),
     "room": ("MB-TEN-PHONG", 7),
-    "dim": ("MB-KICH-THUOC", 2),
     "stair": ("MB-CAU-THANG", 4),
     "frame": ("MB-KHUNG", 7),
     "camera": ("ELV-CAMERA", 1),
@@ -52,7 +51,6 @@ LABEL_HEIGHT_MM = 400.0  # cỡ tên camera và AP, bằng chữ C01/W01 trong b
 CAM_LABEL_AHEAD_MM = 1300.0  # tên camera đặt trước ống kính, ngoài các tia của ký hiệu
 AP_LABEL_ABOVE_MM = 340.0
 CAM_KINDS = ("camera_dome", "camera_body")
-DIM_OFFSET_MM = 450.0
 FRAME_W_MM = 14000.0
 FRAME_H_MM = 3200.0
 
@@ -127,27 +125,6 @@ def _draw_walls_and_openings(msp, floor: Mapping, off, names: dict[str, str]) ->
                 p = (start[0] + nx * k, start[1] + ny * k)
                 q = (p[0] + ux * w, p[1] + uy * w)
                 msp.add_line(shift(p, off), shift(q, off), dxfattribs={"layer": names["door"]})
-
-
-def _draw_dims(msp, floor: Mapping, off, names: dict[str, str]) -> None:
-    for dim in floor.get("dimensions", []) or []:
-        p1, p2 = dim["p1"], dim["p2"]
-        length = math.hypot(p2[0] - p1[0], p2[1] - p1[1])
-        if length <= 0:
-            continue
-        nx, ny = -(p2[1] - p1[1]) / length, (p2[0] - p1[0]) / length
-        o = DIM_OFFSET_MM
-        a = (p1[0] + nx * o, p1[1] + ny * o)
-        b = (p2[0] + nx * o, p2[1] + ny * o)
-        msp.add_line(shift(a, off), shift(b, off), dxfattribs={"layer": names["dim"]})
-        msp.add_line(shift(p1, off), shift((p1[0] + nx * (o + 120), p1[1] + ny * (o + 120)), off),
-                     dxfattribs={"layer": names["dim"]})
-        msp.add_line(shift(p2, off), shift((p2[0] + nx * (o + 120), p2[1] + ny * (o + 120)), off),
-                     dxfattribs={"layer": names["dim"]})
-        mid = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
-        msp.add_text(f"{float(dim['value_mm']):.0f}", dxfattribs={
-            "layer": names["dim"], "height": 180, "style": TEXT_STYLE,
-        }).set_placement(shift(mid, off), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
 
 
 def _room_text(room: Mapping) -> str:
@@ -285,7 +262,6 @@ def build_dxf(model: ExportModel, layer_style: str = "space") -> bytes:
     for fl in model.floors:
         off = offsets[fl["id"]]
         _draw_walls_and_openings(msp, fl, off, names)
-        _draw_dims(msp, fl, off, names)
         for stair in fl.get("stairs", []) or []:
             pts = [shift(p, off) for p in stair["polygon"]]
             msp.add_lwpolyline(pts, close=True, dxfattribs={"layer": names["stair"]})

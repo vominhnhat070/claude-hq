@@ -59,7 +59,7 @@ def test_co_du_layer_bat_buoc_va_mau(nha_o):
     for name, color in REQUIRED_LAYERS.items():
         assert name in doc.layers, name
         assert doc.layers.get(name).dxf.color == color, name
-    for name in ("MB-TUONG", "MB-CUA", "MB-TEN-PHONG", "MB-KICH-THUOC", "MB-KHUNG"):
+    for name in ("MB-TUONG", "MB-CUA", "MB-TEN-PHONG", "MB-KHUNG"):
         assert name in doc.layers, name
 
 
@@ -117,15 +117,13 @@ def test_ky_hieu_thiet_bi_la_block_hop_le(nha_o):
         assert len(list(doc.blocks[name])) >= 1
 
 
-def test_tuong_cua_ten_phong_kich_thuoc(nha_o):
+def test_tuong_cua_ten_phong_khong_co_kich_thuoc(nha_o):
     model, doc, _ = nha_o
     walls = [e for e in doc.modelspace() if e.dxf.layer == "MB-TUONG"]
     assert len(walls) >= sum(len(fl["walls"]) for fl in model.floors)
     rooms = [e for e in doc.modelspace() if e.dxf.layer == "MB-TEN-PHONG" and e.dxftype() == "MTEXT"]
     assert len(rooms) == sum(len(fl["rooms"]) for fl in model.floors)
-    dims = sum(len(fl.get("dimensions", [])) for fl in model.floors)
-    dim_texts = [e for e in doc.modelspace() if e.dxf.layer == "MB-KICH-THUOC" and e.dxftype() == "TEXT"]
-    assert len(dim_texts) == dims
+    assert "MB-KICH-THUOC" not in doc.layers
 
 
 def test_ten_phong_tieng_viet_doc_lai_dung(nha_o):

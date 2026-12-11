@@ -172,7 +172,7 @@ Dữ liệu dùng để xuất: mặt bằng và `design.devices` đã lưu củ
 File tạm: `DATA_DIR/exports/<project_id>/<32 ký tự hex ngẫu nhiên>.<đuôi>`, ghi qua `.tmp` rồi đổi tên. Dọn file cũ hơn `RETENTION_DAYS` mỗi lần có lượt xuất mới (`export/storage.purge_expired`) và mỗi giờ trong tác vụ định kỳ (`services/maintenance.purge_export_files`, an toàn hơn: không theo symlink hay junction, bỏ qua lỗi từng file). Tên trên đĩa không chứa tên dự án.
 
 Nội dung từng định dạng:
-- DXF: R2010, `$INSUNITS=4` (mm), mã hóa UTF-8. Layer mặt bằng: `MB-TUONG`, `MB-CUA`, `MB-TEN-PHONG`, `MB-KICH-THUOC`, `MB-CAU-THANG`, `MB-KHUNG`. Layer thiết bị và cáp: `ELV-CAMERA` (đỏ), `ELV-WIFI` (xanh), `ELV-RACK` (tím), `ELV-CAP CAMERA` (đỏ), `ELV-CAP WIFI` (xanh). Không vẽ vùng nhìn camera và vùng phủ wifi. Ký hiệu camera và AP lấy từ `export/symbols.json`. Với `layer_style=underscore`, dấu cách đổi thành gạch dưới (`ELV-CAP_CAMERA`, `ELV-CAP_WIFI`).
+- DXF: R2010, `$INSUNITS=4` (mm), mã hóa UTF-8. Layer mặt bằng: `MB-TUONG`, `MB-CUA`, `MB-TEN-PHONG`, `MB-CAU-THANG`, `MB-KHUNG`. Layer thiết bị và cáp: `ELV-CAMERA` (đỏ), `ELV-WIFI` (xanh), `ELV-RACK` (tím), `ELV-CAP CAMERA` (đỏ), `ELV-CAP WIFI` (xanh). Không vẽ vùng nhìn camera và vùng phủ wifi. Ký hiệu camera và AP lấy từ `export/symbols.json`. Với `layer_style=underscore`, dấu cách đổi thành gạch dưới (`ELV-CAP_CAMERA`, `ELV-CAP_WIFI`).
 - Excel: sheet `Tổng hợp`, `Chi tiết tuyến cáp`, `Xếp thùng`. Công thức trong ô: cột J `=(F+G+H)*(1+I)` (tổng sau hao hụt), cột K `=ROUNDUP(ROUND(J,6),1)` (làm tròn lên 0,1 m, khớp TIA). Tổng và tuyến dài nhất là SUM và MAX trên cột K.
 - PDF: A3 ngang. Mỗi tầng một trang mặt bằng, sau đó các trang bảng (số liệu chính, vật tư, tuyến cáp, cảnh báo, ghi chú). Nhà một tầng: 2 trang.
 
