@@ -48,7 +48,9 @@ LAYER_SPEC = {
 TEXT_STYLE = "ELV_VN"
 TEXT_FONT = "arial.ttf"
 SYMBOLS = json.loads(Path(__file__).with_name("symbols.json").read_text(encoding="utf-8"))
-CODE_COLOR = 5  # mã thiết bị trong thân camera: chữ xanh như ký hiệu gốc
+LABEL_HEIGHT_MM = 400.0  # cỡ tên camera và AP, bằng chữ C01/W01 trong bản vẽ của người dùng
+CAM_LABEL_AHEAD_MM = 1300.0  # tên camera đặt trước ống kính, ngoài các tia của ký hiệu
+AP_LABEL_ABOVE_MM = 340.0
 CAM_KINDS = ("camera_dome", "camera_body")
 DIM_OFFSET_MM = 450.0
 FRAME_W_MM = 14000.0
@@ -177,20 +179,17 @@ def _define_blocks(doc) -> None:
     rack.add_line((-300, 200), (300, -200))
 
 
-def _draw_camera_code(msp, code: str, base, rotation: float, layer: str) -> None:
-    """Mã thiết bị nằm trong thân camera, xoay theo camera và không bao giờ bị lộn ngược."""
-    label = SYMBOLS["camera"]["code_label"]
-    angle = math.radians(rotation)
-    cx, cy = label["center"]
-    centre = (base[0] + cx * math.cos(angle) - cy * math.sin(angle),
-              base[1] + cx * math.sin(angle) + cy * math.cos(angle))
-    text_rot = (rotation + label["rotation"]) % 360.0
-    if 90.0 < text_rot <= 270.0:
-        text_rot -= 180.0
-    msp.add_text(code, dxfattribs={
-        "layer": layer, "color": CODE_COLOR, "height": label["height"], "rotation": text_rot, "style": TEXT_STYLE,
-    }).set_placement(centre, align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
-
+def _draw_device_code(msp, code: str, base, direction: float, kind: str, layer: str) -> None:
+    """Tên camera và AP: chữ lớn, nằm ngang. Camera ghi phía trước hướng nhìn (luôn ở trong phòng), AP ghi phía trên."""
+    if kind == "ap":
+        at = (base[0], base[1] + AP_LABEL_ABOVE_MM)
+        align = ezdxf.enums.TextEntityAlignment.BOTTOM_CENTER
+    else:
+        angle = math.radians(direction)
+        at = (base[0] + CAM_LABEL_AHEAD_MM * math.cos(angle), base[1] + CAM_LABEL_AHEAD_MM * math.sin(angle))
+        align = ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER
+    msp.add_text(code, dxfattribs={"layer": layer, "height": LABEL_HEIGHT_MM, "style": TEXT_STYLE}).set_placement(
+        at, align=align)
 
 def _draw_devices(msp, model: ExportModel, offsets, names: dict[str, str]) -> None:
     for fl in model.floors:
@@ -210,11 +209,7 @@ def _draw_devices(msp, model: ExportModel, offsets, names: dict[str, str]) -> No
                 msp.add_text(label, dxfattribs={"layer": layer, "height": 220, "style": TEXT_STYLE}).set_placement(
                     (base[0] + 380, base[1] + 260))
                 continue
-            if d["type"] in CAM_KINDS:
-                _draw_camera_code(msp, code, base, rot, layer)
-                continue
-            msp.add_text(code, dxfattribs={"layer": layer, "height": 160, "style": TEXT_STYLE}).set_placement(
-                (base[0] + 360, base[1] + 280))
+            _draw_device_code(msp, code, base, rot, d["type"], layer)
 
 
 def _draw_runs(msp, model: ExportModel, offsets, names: dict[str, str]) -> None:

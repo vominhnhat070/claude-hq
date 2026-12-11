@@ -102,11 +102,12 @@ def test_ky_hieu_lay_tu_ban_ve_nguoi_dung(nha_o):
     assert len(list(doc.blocks["ELV_DOME"])) == len(dxf_mod.SYMBOLS["camera"]["entities"])
 
 
-def test_ma_camera_nam_trong_than_va_khong_lon_nguoc(nha_o):
+def test_ten_camera_va_ap_chu_lon_nam_ngang(nha_o):
     model, doc, _ = nha_o
-    texts = {e.dxf.text: e for e in doc.modelspace() if e.dxf.layer == "ELV-CAMERA" and e.dxftype() == "TEXT"}
-    assert set(texts) == {d["code"] for d in model.cameras}
-    assert all(not 90.0 < e.dxf.rotation % 360.0 <= 270.0 for e in texts.values())
+    for layer, devices in (("ELV-CAMERA", model.cameras), ("ELV-WIFI", model.aps)):
+        texts = [e for e in doc.modelspace() if e.dxf.layer == layer and e.dxftype() == "TEXT"]
+        assert sorted(e.dxf.text for e in texts) == sorted(d["code"] for d in devices)
+        assert all(e.dxf.height == 400 and e.dxf.rotation == 0 for e in texts)
 
 def test_ky_hieu_thiet_bi_la_block_hop_le(nha_o):
     _, doc, _ = nha_o
