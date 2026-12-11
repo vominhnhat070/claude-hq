@@ -12,9 +12,9 @@ import { cx, formatDateTime } from '../../lib/format';
 import { labelPointOf } from '../../lib/plan';
 import { vi } from '../../i18n/vi';
 
-/** Giới hạn dung lượng tệp kiểm tra ở trình duyệt: khớp UPLOAD_MAX_MB của backend (đang đặt 100 MB).
+/** Giới hạn dung lượng tệp kiểm tra ở trình duyệt: khớp UPLOAD_MAX_MB của backend (đang đặt 200 MB).
  * Backend vẫn là nơi quyết định cuối cùng và trả lỗi 413 nếu cấu hình nhỏ hơn. */
-export const UPLOAD_MAX_MB = 100;
+export const UPLOAD_MAX_MB = 200;
 const ACCEPT_EXT = ['dxf', 'dwg', 'pdf', 'jpg', 'jpeg', 'png'];
 const ACCEPT_ATTR = '.dxf,.dwg,.pdf,.jpg,.jpeg,.png';
 
