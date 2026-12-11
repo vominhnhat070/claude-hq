@@ -84,9 +84,9 @@ def test_so_thuc_the_moi_layer_khop_du_lieu(nha_o):
     ap_segments = dxf_mod.run_segments(model, "ap")
     assert _count(doc, "ELV-CAP CAMERA", "LWPOLYLINE") == len(cam_segments)
     assert _count(doc, "ELV-CAP WIFI", "LWPOLYLINE") == len(ap_segments)
-    # Mỗi tuyến có đường đi có một nhãn tên và chiều dài.
-    tags = [e for e in doc.modelspace() if e.dxf.layer in ("ELV-CAP CAMERA", "ELV-CAP WIFI") and e.dxftype() == "TEXT"]
-    assert len(tags) == len(model.reachable_runs)
+    # Dây không có nhãn.
+    assert _count(doc, "ELV-CAP CAMERA", "TEXT") == 0
+    assert _count(doc, "ELV-CAP WIFI", "TEXT") == 0
 
 
 def test_khong_ve_vung_nhin_va_vung_phu(showroom):
@@ -173,10 +173,3 @@ def test_khung_ten_va_chu_giai_co_mat(nha_o):
     _, doc, _ = nha_o
     frame = [e for e in doc.modelspace() if e.dxf.layer == "MB-KHUNG"]
     assert len(frame) >= 5
-
-
-def test_gia_tri_so_thap_phan_co_dau_phay(nha_o):
-    model, doc, _ = nha_o
-    tags = [e.dxf.text for e in doc.modelspace() if e.dxftype() == "TEXT" and e.dxf.layer == "ELV-CAP CAMERA"]
-    assert tags and all(" m" in t for t in tags)
-    assert all("," in t or "." not in t for t in tags)  # chiều dài dùng dấu phẩy thập phân

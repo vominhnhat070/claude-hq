@@ -4,7 +4,7 @@ Layer:
   mặt bằng  MB-TUONG (tường), MB-CUA (cửa đi, cửa sổ), MB-TEN-PHONG (tên và diện tích phòng),
             MB-CAU-THANG, MB-KHUNG (khung tên, chú giải, tên tầng, hướng Bắc)
   thiết bị  ELV-CAMERA (camera, đỏ), ELV-WIFI (AP, xanh), ELV-RACK (tủ rack, tím)
-  đường cáp ELV-CAP CAMERA (đỏ), ELV-CAP WIFI (xanh) - polyline, nhãn tên và chiều dài
+  đường cáp ELV-CAP CAMERA (đỏ), ELV-CAP WIFI (xanh) - polyline, không ghi nhãn (chiều dài xem ở file Excel)
 
 Bản vẽ không có đường kích thước, vùng nhìn camera và vùng phủ wifi (theo yêu cầu người dùng). Ký hiệu camera và AP đọc từ
 symbols.json (lấy từ block CameraDome và AccessPoint trong bản vẽ của người dùng, đơn vị mm).
@@ -28,7 +28,7 @@ import ezdxf
 from app.design import geometry as g
 from app.export.model import ExportModel, floor_offsets
 from app.export.plan_geom import (
-    DOOR_WIDTH_FALLBACK, clean, fmt_m, openings_gaps, shift, split_by_floor, wall_rect, wall_segments,
+    DOOR_WIDTH_FALLBACK, clean, openings_gaps, shift, split_by_floor, wall_rect, wall_segments,
 )
 
 LAYER_SPEC = {
@@ -195,17 +195,10 @@ def _draw_runs(msp, model: ExportModel, offsets, names: dict[str, str]) -> None:
         segs = split_by_floor(run)
         if not segs:
             continue
-        label = f"{run.get('device_code', run['id'])}: {fmt_m(run['total_m'])} m"
-        placed = False
         for seg in segs:
             floor_id, pts = seg[0][0], seg[0][1]
             shifted = [shift(p, offsets[floor_id]) for p in pts]
             msp.add_lwpolyline(shifted, dxfattribs={"layer": layer, "lineweight": 35})
-            if not placed:
-                mid = shifted[len(shifted) // 2]
-                msp.add_text(label, dxfattribs={"layer": layer, "height": 150, "style": TEXT_STYLE}).set_placement(
-                    (mid[0] + 120, mid[1] + 120))
-                placed = True
 
 
 def _draw_frame(msp, model: ExportModel, bounds, names: dict[str, str], issued: date) -> None:

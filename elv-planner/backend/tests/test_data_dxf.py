@@ -197,14 +197,3 @@ def test_chuoi_tieng_viet_nfc_va_co_nhan_phong(dxf_pack, name):
             assert f"{area} m²" in joined, room["name"]
     assert "ĐƠN VỊ BẢN VẼ: mm (INSUNITS = 4)" in joined
     assert "DỰ ÁN: " in joined
-
-
-@pytest.mark.parametrize("name", [NHA, SHOW])
-def test_nhan_cap_co_ma_thiet_bi_va_chieu_dai(dxf_pack, name):
-    pack = dxf_pack[name]
-    res = pack["res"]
-    texts = pack["audit"]["texts"]
-    reachable = [r for r in res["runs"] if r["tia_status"] != "khong_co_duong"]
-    for run in reachable:
-        code = run["device_code"]
-        assert any(t.startswith(f"{code}: ") and t.endswith(" m") for t in texts), code
