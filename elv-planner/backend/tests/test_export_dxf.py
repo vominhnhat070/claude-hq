@@ -17,7 +17,7 @@ from tests.helpers import load_sample_plan
 
 REQUIRED_LAYERS = {
     "ELV-CAMERA": 1, "ELV-WIFI": 5, "ELV-RACK": 6,
-    "ELV-CAP CAMERA": 1, "ELV-CAP WIFI": 5, "ELV-FOV": 30,
+    "ELV-CAP CAMERA": 1, "ELV-CAP WIFI": 5,
 }
 
 
@@ -79,8 +79,7 @@ def test_so_thuc_the_moi_layer_khop_du_lieu(nha_o):
     assert _count(doc, "ELV-CAMERA", "INSERT") == len(cams)
     assert _count(doc, "ELV-WIFI", "INSERT") == len(aps)
     assert _count(doc, "ELV-RACK", "INSERT") == len(model.racks)
-    assert _count(doc, "ELV-FOV", "LWPOLYLINE") == sum(1 for d in cams if d.get("fov"))
-    assert _count(doc, "ELV-WIFI", "CIRCLE") == sum(1 for d in aps if d.get("coverage"))
+
     cam_segments = dxf_mod.run_segments(model, "camera")
     ap_segments = dxf_mod.run_segments(model, "ap")
     assert _count(doc, "ELV-CAP CAMERA", "LWPOLYLINE") == len(cam_segments)
@@ -90,12 +89,24 @@ def test_so_thuc_the_moi_layer_khop_du_lieu(nha_o):
     assert len(tags) == len(model.reachable_runs)
 
 
-def test_fov_la_net_dut_va_tuong_ung_camera(nha_o):
-    _, doc, _ = nha_o
-    fov = [e for e in doc.modelspace() if e.dxf.layer == "ELV-FOV"]
-    assert fov and all(e.dxf.linetype == "DASHED" for e in fov)
-    assert all(e.is_closed for e in fov)
+def test_khong_ve_vung_nhin_va_vung_phu(showroom):
+    model, doc = showroom
+    assert any(d.get("fov") for d in model.cameras) and any(d.get("coverage") for d in model.aps)
+    assert "ELV-FOV" not in doc.layers
+    assert not [e for e in doc.modelspace() if e.dxf.layer in ("ELV-CAMERA", "ELV-WIFI") and e.dxftype() in ("CIRCLE", "LWPOLYLINE")]
 
+
+def test_ky_hieu_lay_tu_ban_ve_nguoi_dung(nha_o):
+    _, doc, _ = nha_o
+    assert [e.dxf.text for e in doc.blocks["ELV_AP"] if e.dxftype() == "TEXT"] == ["WIFI"]
+    assert len(list(doc.blocks["ELV_DOME"])) == len(dxf_mod.SYMBOLS["camera"]["entities"])
+
+
+def test_ma_camera_nam_trong_than_va_khong_lon_nguoc(nha_o):
+    model, doc, _ = nha_o
+    texts = {e.dxf.text: e for e in doc.modelspace() if e.dxf.layer == "ELV-CAMERA" and e.dxftype() == "TEXT"}
+    assert set(texts) == {d["code"] for d in model.cameras}
+    assert all(not 90.0 < e.dxf.rotation % 360.0 <= 270.0 for e in texts.values())
 
 def test_ky_hieu_thiet_bi_la_block_hop_le(nha_o):
     _, doc, _ = nha_o

@@ -3,9 +3,11 @@
 Layer:
   mặt bằng  MB-TUONG (tường), MB-CUA (cửa đi, cửa sổ), MB-TEN-PHONG (tên và diện tích phòng),
             MB-KICH-THUOC (kích thước), MB-CAU-THANG, MB-KHUNG (khung tên, chú giải, tên tầng, hướng Bắc)
-  thiết bị  ELV-CAMERA (camera, đỏ), ELV-WIFI (AP và vùng phủ, xanh), ELV-RACK (tủ rack, tím)
+  thiết bị  ELV-CAMERA (camera, đỏ), ELV-WIFI (AP, xanh), ELV-RACK (tủ rack, tím)
   đường cáp ELV-CAP CAMERA (đỏ), ELV-CAP WIFI (xanh) - polyline, nhãn tên và chiều dài
-  vùng nhìn ELV-FOV (quạt cắt theo tường, nét đứt DASHED)
+
+Bản vẽ không có vùng nhìn camera và vùng phủ wifi (theo yêu cầu người dùng). Ký hiệu camera và AP đọc từ
+symbols.json (lấy từ block CameraDome và AccessPoint trong bản vẽ của người dùng, đơn vị mm).
 
 Tên layer có dấu cách theo yêu cầu gốc (layer_style="space"). layer_style="underscore" đổi dấu cách thành gạch dưới,
 dùng khi phần mềm CAD đích cắt khoảng trắng trong tên layer. Nhiều tầng: dịch ngang (export.model.floor_offsets).
@@ -15,9 +17,11 @@ Nội dung bản vẽ không được ghi vào log.
 from __future__ import annotations
 
 import io
+import json
 import math
 from collections.abc import Mapping
 from datetime import date
+from pathlib import Path
 
 import ezdxf
 
@@ -40,11 +44,11 @@ LAYER_SPEC = {
     "rack": ("ELV-RACK", 6),
     "cap_camera": ("ELV-CAP CAMERA", 1),
     "cap_wifi": ("ELV-CAP WIFI", 5),
-    "fov": ("ELV-FOV", 30),
 }
 TEXT_STYLE = "ELV_VN"
 TEXT_FONT = "arial.ttf"
-FOV_STEPS = 24
+SYMBOLS = json.loads(Path(__file__).with_name("symbols.json").read_text(encoding="utf-8"))
+CODE_COLOR = 5  # mã thiết bị trong thân camera: chữ xanh như ký hiệu gốc
 CAM_KINDS = ("camera_dome", "camera_body")
 DIM_OFFSET_MM = 450.0
 FRAME_W_MM = 14000.0
@@ -149,34 +153,55 @@ def _room_text(room: Mapping) -> str:
     return f"{clean(room['name'])}\\P{area:.1f}".replace(".", ",") + " m²"
 
 
+def _add_symbol(block, symbol: Mapping) -> None:
+    for item in symbol["entities"]:
+        kind = item["type"]
+        if kind == "line":
+            block.add_line(item["p1"], item["p2"])
+        elif kind == "arc":
+            block.add_arc(item["center"], item["radius"], item["start"], item["end"])
+        elif kind == "polyline":
+            block.add_lwpolyline(item["points"], format="xyb", close=item["closed"])
+        else:
+            block.add_text(item["text"], dxfattribs={"height": item["height"], "style": TEXT_STYLE}).set_placement(
+                item["insert"])
+
+
 def _define_blocks(doc) -> None:
-    """Ký hiệu thiết bị: nét trên layer 0 (màu theo layer chèn). Hướng nhìn là trục +x của block."""
-    dome = doc.blocks.new(BLOCK_OF["camera_dome"])
-    dome.add_circle((0, 0), 180)
-    dome.add_circle((0, 0), 70)
-    dome.add_line((0, 0), (180, 0))
-    body = doc.blocks.new(BLOCK_OF["camera_body"])
-    body.add_lwpolyline([(-210, -90), (210, -90), (210, 90), (-210, 90)], close=True)
-    body.add_line((210, 0), (330, 0))
-    ap = doc.blocks.new(BLOCK_OF["ap"])
-    ap.add_circle((0, 0), 150)
-    ap.add_line((-90, 0), (90, 0))
-    ap.add_line((0, -90), (0, 90))
+    """Ký hiệu thiết bị: nét trên layer 0 (màu theo layer chèn). Hướng nhìn camera là trục +x của block."""
+    for kind, symbol in (("camera_dome", "camera"), ("camera_body", "camera"), ("ap", "ap")):
+        _add_symbol(doc.blocks.new(BLOCK_OF[kind]), SYMBOLS[symbol])
     rack = doc.blocks.new(BLOCK_OF["rack"])
     rack.add_lwpolyline([(-300, -200), (300, -200), (300, 200), (-300, 200)], close=True)
     rack.add_line((-300, -200), (300, 200))
     rack.add_line((-300, 200), (300, -200))
 
 
-def _draw_devices(msp, model: ExportModel, offsets, names: dict[str, str], walls_by_floor) -> None:
+def _draw_camera_code(msp, code: str, base, rotation: float, layer: str) -> None:
+    """Mã thiết bị nằm trong thân camera, xoay theo camera và không bao giờ bị lộn ngược."""
+    label = SYMBOLS["camera"]["code_label"]
+    angle = math.radians(rotation)
+    cx, cy = label["center"]
+    centre = (base[0] + cx * math.cos(angle) - cy * math.sin(angle),
+              base[1] + cx * math.sin(angle) + cy * math.cos(angle))
+    text_rot = (rotation + label["rotation"]) % 360.0
+    if 90.0 < text_rot <= 270.0:
+        text_rot -= 180.0
+    msp.add_text(code, dxfattribs={
+        "layer": layer, "color": CODE_COLOR, "height": label["height"], "rotation": text_rot, "style": TEXT_STYLE,
+    }).set_placement(centre, align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+
+
+def _draw_devices(msp, model: ExportModel, offsets, names: dict[str, str]) -> None:
     for fl in model.floors:
         off = offsets[fl["id"]]
-        walls = walls_by_floor[fl["id"]]
         for d in model.devices:
             if d["floor_id"] != fl["id"]:
                 continue
             base = shift((d["x"], d["y"]), off)
-            rot = 90.0 - float(d.get("direction_deg", 0.0))  # 0 = +y theo chiều kim đồng hồ -> góc CCW từ +x
+            # Ký hiệu AP có chữ WIFI nên giữ thẳng đứng; thiết bị khác xoay theo hướng.
+            # 0 = +y theo chiều kim đồng hồ -> góc CCW từ +x
+            rot = 0.0 if d["type"] == "ap" else 90.0 - float(d.get("direction_deg", 0.0))
             layer = names[LAYER_OF[d["type"]]]
             msp.add_blockref(BLOCK_OF[d["type"]], base, dxfattribs={"layer": layer, "rotation": rot})
             code = clean(d.get("code", d["id"]))
@@ -185,17 +210,11 @@ def _draw_devices(msp, model: ExportModel, offsets, names: dict[str, str], walls
                 msp.add_text(label, dxfattribs={"layer": layer, "height": 220, "style": TEXT_STYLE}).set_placement(
                     (base[0] + 380, base[1] + 260))
                 continue
+            if d["type"] in CAM_KINDS:
+                _draw_camera_code(msp, code, base, rot, layer)
+                continue
             msp.add_text(code, dxfattribs={"layer": layer, "height": 160, "style": TEXT_STYLE}).set_placement(
-                (base[0] + 240, base[1] + 240))
-            if d["type"] in CAM_KINDS and d.get("fov"):
-                fov = d["fov"]
-                pts = g.view_polygon((d["x"], d["y"]), float(fov["dir_deg"]), float(fov["angle_deg"]),
-                                     float(fov["range_mm"]), walls, steps=FOV_STEPS)
-                msp.add_lwpolyline([shift(p, off) for p in pts], close=True,
-                                   dxfattribs={"layer": names["fov"], "linetype": "DASHED"})
-            if d["type"] == "ap" and d.get("coverage"):
-                circle = msp.add_circle(base, float(d["coverage"]["radius_mm"]), dxfattribs={"layer": layer})
-                circle.transparency = 0.75  # vòng tròn mờ
+                (base[0] + 360, base[1] + 280))
 
 
 def _draw_runs(msp, model: ExportModel, offsets, names: dict[str, str]) -> None:
@@ -235,9 +254,8 @@ def _draw_frame(msp, model: ExportModel, bounds, names: dict[str, str], issued: 
     legend_x = fx + FRAME_W_MM + 800
     legend = [
         ("camera", "Camera dome / thân (đỏ)"),
-        ("wifi", "AP wifi và vùng phủ (xanh)"),
+        ("wifi", "AP wifi (xanh)"),
         ("rack", "Tủ rack (tím)"),
-        ("fov", "Vùng nhìn camera (nét đứt)"),
         ("cap_camera", "Tuyến cáp camera (đỏ)"),
         ("cap_wifi", "Tuyến cáp wifi (xanh)"),
     ]
@@ -269,10 +287,8 @@ def build_dxf(model: ExportModel, layer_style: str = "space") -> bytes:
     offsets = floor_offsets(model.plan)
 
     all_pts = []
-    walls_by_floor = {}
     for fl in model.floors:
         off = offsets[fl["id"]]
-        walls_by_floor[fl["id"]] = [{"id": w["id"], "p1": w["p1"], "p2": w["p2"]} for w in fl.get("walls", [])]
         _draw_walls_and_openings(msp, fl, off, names)
         _draw_dims(msp, fl, off, names)
         for stair in fl.get("stairs", []) or []:
@@ -290,7 +306,7 @@ def build_dxf(model: ExportModel, layer_style: str = "space") -> bytes:
         top = max((p[1] for p in floor_pts), default=off[1])
         msp.add_text(fl["name"].upper(), dxfattribs={"layer": names["frame"], "height": 420,
                                                      "style": TEXT_STYLE}).set_placement((off[0], top + 800))
-    _draw_devices(msp, model, offsets, names, walls_by_floor)
+    _draw_devices(msp, model, offsets, names)
     _draw_runs(msp, model, offsets, names)
     xs = [p[0] for p in all_pts] or [0.0]
     ys = [p[1] for p in all_pts] or [0.0]

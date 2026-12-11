@@ -21,7 +21,7 @@ from tests.export_helpers import model_of
 from tests.helpers import load_sample_plan
 from tests.test_data_reconcile import NHA, SHOW, floor_offsets_expected, pipeline
 
-SIX_LAYERS = ["ELV-CAMERA", "ELV-WIFI", "ELV-RACK", "ELV-CAP CAMERA", "ELV-CAP WIFI", "ELV-FOV"]
+ELV_LAYERS = ["ELV-CAMERA", "ELV-WIFI", "ELV-RACK", "ELV-CAP CAMERA", "ELV-CAP WIFI"]
 BLOCK = {"camera_dome": "ELV_DOME", "camera_body": "ELV_BODY", "ap": "ELV_AP", "rack": "ELV_RACK"}
 
 CHILD = r"""
@@ -90,9 +90,9 @@ def test_insunits_la_mm_va_audit_sach(dxf_pack, name):
 
 
 @pytest.mark.parametrize("name", [NHA, SHOW])
-def test_du_6_layer_yeu_cau_ton_tai_dung_ten(dxf_pack, name):
+def test_du_5_layer_yeu_cau_ton_tai_dung_ten(dxf_pack, name):
     layers = set(dxf_pack[name]["audit"]["layers"])
-    for layer in SIX_LAYERS:
+    for layer in ELV_LAYERS:
         assert layer in layers, layer
     assert layer_names("space")["cap_camera"] == "ELV-CAP CAMERA"
     assert layer_names("space")["cap_wifi"] == "ELV-CAP WIFI"
@@ -124,7 +124,7 @@ def test_so_thuc_the_moi_layer_khop_thiet_bi_va_tuyen(dxf_pack, name):
     assert count("ELV-CAMERA", "INSERT") == len(cams)
     assert count("ELV-WIFI", "INSERT") == len(aps)
     assert count("ELV-RACK", "INSERT") == len(racks)
-    assert count("ELV-WIFI", "CIRCLE") == sum(1 for d in aps if d.get("coverage"))
+    assert count("ELV-WIFI", "CIRCLE") == 0
 
     reachable = [r for r in res["runs"] if r["tia_status"] != "khong_co_duong"]
     cam_runs = [r for r in reachable if r["device_type"] in ("camera_dome", "camera_body")]
@@ -132,8 +132,6 @@ def test_so_thuc_the_moi_layer_khop_thiet_bi_va_tuyen(dxf_pack, name):
     assert count("ELV-CAP CAMERA", "LWPOLYLINE") == sum(len(_segments(r)) for r in cam_runs)
     assert count("ELV-CAP WIFI", "LWPOLYLINE") == sum(len(_segments(r)) for r in ap_runs)
 
-    fov_cams = [d for d in cams if d.get("fov")]
-    assert count("ELV-FOV", "LWPOLYLINE", linetype="DASHED") == len(fov_cams)
 
 
 @pytest.mark.parametrize("name", [NHA, SHOW])

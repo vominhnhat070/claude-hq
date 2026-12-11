@@ -694,7 +694,7 @@ export const vi = {
       dxf: {
         name: 'DXF (AutoCAD)',
         desc: 'Mặt bằng, vị trí thiết bị, vùng nhìn camera và tuyến cáp để mở và chỉnh trong AutoCAD.',
-        contents: 'Layer: ELV-CAMERA, ELV-WIFI, ELV-RACK, ELV-CAP CAMERA, ELV-CAP WIFI, ELV-FOV',
+        contents: 'Layer: ELV-CAMERA, ELV-WIFI, ELV-RACK, ELV-CAP CAMERA, ELV-CAP WIFI',
       },
       xlsx: {
         name: 'Excel (.xlsx)',
