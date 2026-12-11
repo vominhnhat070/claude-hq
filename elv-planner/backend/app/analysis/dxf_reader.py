@@ -40,6 +40,7 @@ from app.analysis.limits import (
     cap_warnings,
 )
 from app.analysis.room_types import OUTDOOR_TYPES, classify_room_name, clean_label, fold, is_room_label
+from app.analysis import elv_layout
 from app.analysis.aec_walls import clean_boxes
 from app.analysis.units import FACTOR_NAMES, UnitsResolution, resolve_units
 from app.analysis.wall_merge import merge_collinear
@@ -237,6 +238,7 @@ def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT,
                               "warning", None))
     wall_inserts = sum(1 for e in entities if e.dxftype() == "INSERT" and _has(_layer(e), WALL_KEYS))
     window_boxes: list = []
+    raw_entities = entities  # thiết bị ELV đọc từ thực thể gốc, trước khi bung block
     entities, unreadable_blocks = _flatten(entities, windows=window_boxes)
     if unreadable_blocks:
         warnings.append(_warn("blocks_unreadable",
@@ -291,6 +293,14 @@ def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT,
         plan_floors.append(_build_floor(index, floor, floors, warnings, budget))
     if units.status != "khai_bao":
         _require_confirmation(plan_floors)
+    elv, riser_by_floor, elv_warnings = elv_layout.build(
+        elv_layout.collect(raw_entities, factor),
+        [{"id": pf["id"], "bbox": fl.bbox} for pf, fl in zip(plan_floors, floors)],
+        plan_floors,
+    )
+    for pf in plan_floors:
+        pf["risers"] = riser_by_floor.get(pf["id"], [])
+    warnings.extend(elv_warnings)
     _check_output_limits(plan_floors)
     if not any(f["rooms"] for f in plan_floors):
         warnings.append(_warn("no_rooms", "Không tìm thấy nhãn phòng có thể đọc được trong bản vẽ.",
@@ -311,11 +321,14 @@ def analyze_dxf(path: Path, *, max_entities: int = MAX_ENTITIES_DEFAULT,
         },
         "floors": plan_floors,
     }
-    return {
+    result = {
         "plan": plan,
         "warnings": cap_warnings(warnings),
         "scale": {"mm_per_px": factor, "samples": 0, "spread": 0.0, "assumed": units_assumed},
     }
+    if elv is not None:
+        result["elv_layout"] = elv
+    return result
 
 
 # ---------------------------------------------------------------- đọc file
@@ -440,6 +453,8 @@ def _flatten(entities: list, max_primitives: int = MAX_FLATTEN_PRIMITIVES,
         if _has(str(entity.dxf.name), DOOR_KEYS):
             add(entity)
             return
+        if elv_layout.classify_device(str(entity.dxf.name), layer) is not None:
+            return  # block thiết bị ELV (camera, AP, ổ mạng): không bung, nét bên trong không phải tường
         if windows is not None and depth >= 1 and _has(layer, DOOR_KEYS):
             box = _window_box(entity)  # block con mỏng trong block cửa: cửa sổ (không bung ra thành nét)
             if box is not None:
@@ -603,6 +618,21 @@ def _pt(p, factor: float) -> tuple[float, float]:
     return (float(p[0]) * factor, float(p[1]) * factor)
 
 
+def _dim_endpoints(value: float, p1: tuple[float, float], p2: tuple[float, float]) -> tuple:
+    """Hai đầu vẽ của kích thước thẳng. Kích thước ngang/đứng có hai điểm đo lệch nhau theo phương kia
+    (điểm đo nằm ở hai cao độ/vị trí khác nhau); nối thẳng hai điểm đó ra đường chéo sai. Khi giá trị khớp độ
+    chênh theo một trục mà không khớp đường chéo thì chiếu về trục đó."""
+    dx, dy = abs(p2[0] - p1[0]), abs(p2[1] - p1[1])
+    tol = 1.0
+    if min(dx, dy) <= tol:
+        return p1, p2  # đã thẳng trục
+    if abs(dy - value) <= tol:
+        return p1, (p1[0], p2[1])
+    if abs(dx - value) <= tol:
+        return p1, (p2[0], p1[1])
+    return p1, p2  # kích thước xiên đúng nghĩa (giá trị = đường chéo)
+
+
 def _collect(entities, factor: float, warnings: list[dict], budget: _Budget) -> _Items:
     items = _Items()
     # Layer tường chỉ được tin khi có đủ hình tường. Vài nét nhỏ (cột, chi tiết) ở layer WALL không đủ để loại
@@ -705,7 +735,7 @@ def _collect(entities, factor: float, warnings: list[dict], budget: _Budget) -> 
             p1 = getattr(e.dxf, "defpoint2", None)
             p2 = getattr(e.dxf, "defpoint3", None)
             if value > 0 and p1 is not None and p2 is not None:
-                items.dims.append((value, _pt(p1, factor), _pt(p2, factor)))
+                items.dims.append((value, *_dim_endpoints(value, _pt(p1, factor), _pt(p2, factor))))
 
     hinges = [(arc[0], arc[1]) for arc in items.door_arcs]  # (tâm bản lề, bán kính = bề rộng cánh)
     glass = 0
@@ -1063,8 +1093,11 @@ def _build_floors(items: _Items, warnings: list[dict]) -> list[_Floor]:
                 floor.elevation = float(level.group(1).replace(",", ".")) * 1000.0
     # Tầng không có ký hiệu cao độ: giả định cao hơn tầng dưới một chiều cao tầng điển hình (có cảnh báo, cần xác nhận).
     for lower, upper in zip(floors, floors[1:]):
-        if upper.elevation is None and lower.elevation is not None:
-            upper.elevation = lower.elevation + ASSUMED_STOREY_HEIGHT_MM
+        if upper.elevation is None:
+            # Tầng dưới cũng không có cao độ thì lấy 0 (đúng như đặt ở _build_floor): hai tầng không thể cùng cao độ,
+            # nếu không đoạn dây đứng giữa hai tầng bằng 0.
+            base = lower.elevation if lower.elevation is not None else 0.0
+            upper.elevation = base + ASSUMED_STOREY_HEIGHT_MM
             upper.elevation_from_storey = True
     for poly in items.columns:
         nearest(_bbox_of(poly)).columns.append(poly)
@@ -1084,7 +1117,7 @@ def _build_floors(items: _Items, warnings: list[dict]) -> list[_Floor]:
     for value, p1, p2 in items.dims:
         dim_box = (min(p1[0], p2[0]), min(p1[1], p2[1]), max(p1[0], p2[0]), max(p1[1], p2[1]))
         floor = nearest(dim_box)
-        if _gap(dim_box, floor.bbox) > DIM_FLOOR_REACH_MM:
+        if any(_gap((p[0], p[1], p[0], p[1]), floor.bbox) > DIM_FLOOR_REACH_MM for p in (p1, p2)):
             continue  # kích thước của bản vẽ chi tiết ngoài mặt bằng: không vẽ, tránh đường chéo dài
         floor.dims.append((value, p1, p2))
     outside = 0

@@ -24,17 +24,21 @@ def _manhattan(a, b) -> float:
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
-def _riser_centres(floors: list[Floor]) -> list[tuple[set, tuple[float, float]]]:
-    seen: set[str] = set()
-    out = []
+def _riser_centres(floors: list[Floor]) -> list[tuple[set, dict[str, tuple[float, float]]]]:
+    """(các tầng trục xuyên qua, tâm trục theo từng tầng). Cùng mã trục khai báo ở nhiều tầng với vị trí riêng
+    (mặt bằng các tầng vẽ cạnh nhau nên tọa độ lệch nhau); tầng không khai báo riêng dùng tâm của tầng khai báo đầu."""
+    own: dict[str, dict[str, tuple[float, float]]] = {}
+    through: dict[str, set] = {}
     for fl in floors:
         for riser in fl.risers:
-            if riser["id"] in seen:
-                continue
-            seen.add(riser["id"])
             x, y = riser["position_mm"]
             w, d = riser["size_mm"]
-            out.append((set(riser["through_floor_ids"]), (x + w / 2.0, y + d / 2.0)))
+            own.setdefault(riser["id"], {})[fl.id] = (x + w / 2.0, y + d / 2.0)
+            through[riser["id"]] = set(riser["through_floor_ids"])
+    out = []
+    for rid, floors_through in through.items():
+        fallback = next(iter(own[rid].values()))
+        out.append((floors_through, {t: own[rid].get(t, fallback) for t in floors_through}))
     return out
 
 
@@ -45,8 +49,8 @@ def route_length_mm(fa: str, pa, fb: str, pb, floors: list[Floor]) -> float:
     elev = {f.id: f.elevation_mm for f in floors}
     dz = abs(elev.get(fa, 0.0) - elev.get(fb, 0.0))
     vias = [
-        _manhattan(pa, c) + _manhattan(c, pb)
-        for through, c in _riser_centres(floors)
+        _manhattan(pa, centres[fa]) + _manhattan(centres[fb], pb)
+        for through, centres in _riser_centres(floors)
         if fa in through and fb in through
     ]
     horizontal = min(vias) if vias else _manhattan(pa, pb)

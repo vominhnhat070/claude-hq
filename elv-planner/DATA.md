@@ -39,6 +39,7 @@ floors[] {id, name, elevation_mm, assumed_fields,
   dimensions[]     {id, p1, p2, value_mm, read, confidence, assumed_fields}
   stairs[]         {id, polygon, direction_deg, to_floor_id, confidence, assumed_fields}
   risers[]         {id, kind (gieng_ky_thuat|truc_cap_dung|ong_ky_thuat), position_mm, size_mm, through_floor_ids[], confidence, assumed_fields}
+                   (cùng id có thể khai báo ở nhiều tầng với position_mm riêng của từng tầng; tầng không khai báo dùng chung tọa độ)
   rack_candidates[]{id, position_mm, room_id, score, note, confidence, assumed_fields}
 }
 ```
@@ -118,6 +119,8 @@ Thuần quy tắc, không tốn lượt AI, tất định (cùng đầu vào cho
 - `POST /api/projects/{id}/proposal` với body `{}` (trường lạ bị 422). Dùng mặt bằng hiện tại và `form_inputs` đã lưu. Không có mặt bằng có phòng thì 409 "Chưa có mặt bằng để đề xuất. Hãy nhập hoặc phân tích bản vẽ trước.". Trả:
   `{devices: [...], rack: {device_id, floor_id, reason}, summary: {cameras, aps, by_type: {camera_dome, camera_body, ap, rack}}, warnings: [{code, message, severity, ref}], assumptions: [string]}`.
   Mỗi phần tử của `devices` có dạng mục "devices[]" ở mục 4.
+- `POST /api/projects/{id}/proposal` với `{"from_drawing": true}`: lấy đúng thiết bị và rack đã vẽ trong bản vẽ DXF đã phân tích (`analysis.elv_layout`), không tự đề xuất vị trí. Chưa phân tích bản vẽ có thiết bị thì 409. Bản vẽ chưa có rack thì chỉ rack được đề xuất (cảnh báo `rack_de_xuat`). Ổ mạng chưa có loại thiết bị nên chỉ báo (`o_mang_chua_tinh`). Trả thêm `source: "drawing"`.
+- `POST /api/projects/{id}/analyze` (DXF) trả thêm `elv_layout` khi bản vẽ có thiết bị ELV: `{devices[], rack|null, data_outlets[], trays[{floor_id, points}]}`, và đưa trục đứng vào `plan.floors[].risers`. Nhận theo quy ước tên lớp và block (`backend/app/analysis/elv_layout.py`): camera (camera, cctv), AP (access point, wifi), ổ mạng (rj45, "ổ cắm mạng", data), rack (lớp có "rack"), trục đứng (vòng tròn nhỏ trên lớp rack, trục, riser, giếng), máng cáp (lớp "máng cáp", tray). Trục đứng ghép giữa các tầng theo vị trí tương đối so với góc dưới-trái mặt bằng từng tầng (lệch tối đa 1,5 m). `elv_layout` được lưu trong `projects.analysis_json`.
 - `POST /api/projects/{id}/proposal/validate` với body `{devices: [...]}` (trường lạ bị 422). Trả `{errors: [{code, message, device_id}], warnings: [...]}`. Không ghi gì.
   Mã lỗi cứng (`errors`): `phong_cam_cam` (camera trong phòng ngủ, WC, phòng thay đồ, kiểm tra theo hình học, kể cả khi `room_id` ghi phòng khác), `tren_tuong` (nằm trên hoặc trong bề dày tường), `ngoai_mat_bang`, `tang_khong_co`, `trung_ma`, `du_lieu_sai`.
   Mã cảnh báo (`warnings`): `trung_vi_tri`, `thieu_rack`, `sat_tuong`, `phong_khong_ton_tai`.

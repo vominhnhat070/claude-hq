@@ -141,3 +141,51 @@ def test_du_lieu_dau_vao_form_co_chieu_cao_tran_uu_tien_form():
     form_inputs = form(ceiling_height_mm=3600)
     out = S.compute_cabling(plan, _design(plan, design["devices"], form_inputs), form_inputs)
     assert any("3600" in a for a in out["assumptions"])
+
+
+def _hai_tang_khong_truc(dx2: float = 42000.0, rack_floor: str = "F2"):
+    """Hai tầng giống nhau, tầng 2 vẽ lệch dx2, KHÔNG có trục đứng hay cầu thang. Camera ở tầng 1, rack ở tầng rack_floor."""
+    def level(fid, elev, dx):
+        rooms = [rect_room(f"R-{fid}", "Phòng", "kho", dx, 0, dx + 8000, 6000)]
+        from tests.design_fixtures import rect_walls
+        return floor(fid, fid, elev, rooms, rect_walls(f"W{fid}", dx, 0, dx + 8000, 6000))
+    plan = plan_of([level("F1", 0, 0), level("F2", 3600, dx2)])
+    rack_x = {"F1": 1000, "F2": dx2 + 1000}[rack_floor]
+    devices = [device("RACK-01", "rack", rack_floor, rack_x, 1000, room_id=f"R-{rack_floor}"),
+               device("CAM-D01", "camera_dome", "F1", 6000, 4000, room_id="R-F1"),
+               device("AP-01", "ap", "F2", dx2 + 5000, 3000, room_id="R-F2")]
+    return plan, _design(plan, devices)
+
+
+def test_thieu_truc_dung_gia_dinh_truc_cho_tang_khac_rack_va_canh_bao():
+    plan, design = _hai_tang_khong_truc()
+    out = S.compute_cabling(plan, design, None)
+    runs = {r["device_id"]: r for r in out["runs"]}
+    assert all(r["tia_status"] != "khong_co_duong" for r in runs.values())
+    assert runs["CAM-D01"]["vertical_mm"] > 3000.0  # có đoạn dây đứng giữa hai tầng
+    warn = [w for w in out["warnings"] if w["code"] == "gia_dinh_truc_dung"]
+    assert len(warn) == 1 and warn[0]["ref"] == "F1"
+    assert any("giả định trục đứng" in a for a in out["assumptions"])
+    assert not any(f.get("risers") for f in plan["floors"])  # không sửa mặt bằng gốc
+
+
+def test_rack_o_tang_mot_camera_tang_hai_cung_duoc_gia_dinh_truc():
+    plan, design = _hai_tang_khong_truc(rack_floor="F1")
+    out = S.compute_cabling(plan, design, None)
+    assert all(r["tia_status"] != "khong_co_duong" for r in out["runs"])
+    assert [w["ref"] for w in out["warnings"] if w["code"] == "gia_dinh_truc_dung"] == ["F2"]
+
+
+def test_da_co_truc_dung_thi_khong_gia_dinh_them():
+    plan, design = _sample_design("showroom-2-tang.plan.json")
+    out = S.compute_cabling(plan, design, None)
+    assert not [w for w in out["warnings"] if w["code"] == "gia_dinh_truc_dung"]
+
+
+def test_thiet_bi_ngoai_phong_bao_ly_do_cu_the():
+    plan, design = _hai_tang_khong_truc()
+    design["devices"][1]["x"], design["devices"][1]["y"] = 99999.0, 99999.0  # camera F1 ngoài mọi phòng
+    out = S.compute_cabling(plan, design, None)
+    run = next(r for r in out["runs"] if r["device_id"] == "CAM-D01")
+    assert run["tia_status"] == "khong_co_duong"
+    assert "ngoài mọi phòng" in run["tia"]["message"] and "CAM-D01" in run["tia"]["message"]

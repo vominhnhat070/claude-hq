@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from app.cabling import service as cabling_service
+from app.services.projects import drawn_trays
 
 # Khoảng cách giữa các tầng khi dựng mặt bằng nối tiếp trên bản vẽ DXF và PDF (mm).
 FLOOR_GAP_MM = 3000.0
@@ -117,7 +118,8 @@ def load_model(project, author_name: str, today: date | None = None) -> ExportMo
     if reason is not None:
         raise ExportUnavailable(reason)
     try:
-        result = cabling_service.compute_cabling(plan, design, project.form_inputs_json)
+        result = cabling_service.compute_cabling(plan, design, project.form_inputs_json,
+                                                 trays=drawn_trays(project))
     except cabling_service.CablingError as exc:
         raise ExportUnavailable(str(exc)) from None
     return ExportModel(

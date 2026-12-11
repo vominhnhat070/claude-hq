@@ -33,7 +33,9 @@ def build_stored(result: dict, file_id: str, file_name: str, analyzed_at: dateti
             "confirmed": False,
         })
     mm_per_px = scale.get("mm_per_px")
+    stored_extra = {"elv_layout": result["elv_layout"]} if isinstance(result.get("elv_layout"), dict) else {}
     return {
+        **stored_extra,
         "file_id": file_id,
         "file_name": file_name[:200],
         "source": result["source"],

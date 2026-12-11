@@ -6,11 +6,13 @@
 
 from __future__ import annotations
 
+import copy
 import math
 from collections.abc import Mapping
 
 from app.analysis.room_types import OUTDOOR_TYPES
 from app.design import geometry as g
+from app.design.context import floors_of
 from app.cabling import bins as bins_mod
 from app.cabling import bom as bom_mod
 from app.cabling import graph as graph_mod
@@ -107,14 +109,14 @@ def _edge_key(a, b) -> str:
     return f"{fa}:{xa:g},{ya:g}-{xb:g},{yb:g}"
 
 
-def _route_plan(plan: dict, devices: list[dict], rack: dict):
+def _route_plan(plan: dict, devices: list[dict], rack: dict, trays: list[dict] | None = None):
     anchors = [(rack["floor_id"], (rack["x"], rack["y"]))]
     anchors += [(d["floor_id"], (d["x"], d["y"])) for d in devices]
     labels = _label_boxes(plan)
     margin = ROUTE_LABEL_MARGIN_MM
     route_labels = {fid: [(name, (x0 - margin, y0 - margin, x1 + margin, y1 + margin))
                           for name, (x0, y0, x1, y1) in boxes] for fid, boxes in labels.items()}
-    graph = graph_mod.build_graph(plan, anchors, label_boxes=route_labels)
+    graph = graph_mod.build_graph(plan, anchors, label_boxes=route_labels, trays=trays)
     src = (rack["floor_id"], round(float(rack["x"]), 3), round(float(rack["y"]), 3))
     paths = {}
     for d in devices:
@@ -124,7 +126,8 @@ def _route_plan(plan: dict, devices: list[dict], rack: dict):
 
 
 def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
-                    overrides: Mapping[str, Mapping] | None = None) -> dict:
+                    overrides: Mapping[str, Mapping] | None = None, trays: list[dict] | None = None) -> dict:
+    """trays: máng cáp đã vẽ trong bản vẽ ([{floor_id, points}]). Có máng thì dây đi theo máng (xem graph.build_graph)."""
     devices_all = list(design.get("devices") or [])
     if not devices_all:
         raise CablingError("Chưa có thiết bị để đi cáp. Hãy đề xuất và lưu thiết bị trước.")
@@ -136,6 +139,7 @@ def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
     if not devices:
         raise CablingError("Chưa có thiết bị camera hoặc wifi để đi cáp.")
 
+    plan, assumed_risers = _assume_risers(plan, devices, rack)
     valid_ids = {run_id_of(d["id"]) for d in devices}
     merged = {k: dict(v) for k, v in stored_overrides(design).items() if k in valid_ids}
     for run_id, values in _check_overrides(overrides or {}, valid_ids).items():
@@ -143,7 +147,7 @@ def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
 
     ceiling, ceiling_from_form = _ceiling_mm(plan, form_inputs)
     rack_h = len_mod.DEFAULT_RACK_HEIGHT_MM
-    graph, paths, labels = _route_plan(plan, devices, rack)
+    graph, paths, labels = _route_plan(plan, devices, rack, trays)
     found = {d_id: p for d_id, p in paths.items() if p is not None}
     polylines = routes_mod.build_polylines(found, LANE_SPACING_MM) if found else {}
 
@@ -160,7 +164,7 @@ def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
                 "device_type": d["type"], "floor_id": d["floor_id"], "to_device_id": rack["id"],
                 "color": routes_mod.run_color(d["type"]), "waste_pct": WASTE_PCT, "assumed_fields": []}
         if path is None:
-            base.update(_unreachable_run(d, rack))
+            base.update(_unreachable_run(d, rack, _unreachable_reason(plan, d, rack)))
             runs.append(base)
             continue
         pts = polylines[d["id"]]
@@ -207,6 +211,13 @@ def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
 
     # TIA theo tổng có hao hụt.
     tia_errors, tia_warnings, warnings = [], [], []
+    for item in assumed_risers:
+        warnings.append({
+            "code": "gia_dinh_truc_dung", "severity": "warning", "ref": item["floor_id"],
+            "message": f"{item['floor_name']} không có trục đứng hoặc cầu thang nối tới {item['rack_floor_name']} "
+                       "(tầng đặt rack). Đã giả định một trục đứng cùng vị trí tương đối với rack để dây đi lên được. "
+                       "Hãy xác nhận hoặc khai báo trục đứng thật trong mặt bằng.",
+        })
     for run in runs:
         if run["tia_status"] == "khong_co_duong":
             tia_errors.append({"code": "khong_co_duong", "message": run["tia"]["message"], "ref": run["id"]})
@@ -277,6 +288,9 @@ def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
         "limit_m": LIMIT_M,
     }
     assumptions = _assumptions(ceiling, ceiling_from_form, rack_h, days, power)
+    if assumed_risers:
+        assumptions.append("Mặt bằng thiếu trục đứng hoặc cầu thang nối các tầng: giả định trục đứng cùng vị trí "
+                           "tương đối với rack (cần xác nhận). Chiều dài dây giữa các tầng là ước tính.")
     return {
         "runs": runs,
         "bins": bin_out,
@@ -302,7 +316,94 @@ def run_edges(run: dict, run_paths: Mapping[str, list]) -> list[str]:
     return [_edge_key(*sorted((a, b))) for a, b in zip(path, path[1:]) if a[0] == b[0]]
 
 
-def _unreachable_run(d: dict, rack: dict) -> dict:
+def _floor_bbox_min(floor: dict) -> tuple[float, float]:
+    pts = [p for r in floor.get("rooms", []) for p in r["polygon"]]
+    if not pts:
+        return (0.0, 0.0)
+    return (min(p[0] for p in pts), min(p[1] for p in pts))
+
+
+def _point_in_floor(floor: dict, p) -> bool:
+    return any(g.point_in_polygon(p, r["polygon"], boundary=True) for r in floor.get("rooms", []))
+
+
+def _relative_point(src_floor: dict, p, dst_floor: dict) -> tuple[float, float]:
+    """Điểm ở dst_floor có cùng vị trí tương đối (so với góc dưới-trái mặt bằng) như p ở src_floor, đã kéo vào phòng.
+    Các tầng vẽ cạnh nhau nên tọa độ lệch nhau, chỉ vị trí tương đối là so sánh được."""
+    ox, oy = _floor_bbox_min(src_floor)
+    tx, ty = _floor_bbox_min(dst_floor)
+    cand = (float(p[0]) - ox + tx, float(p[1]) - oy + ty)
+    rooms = dst_floor.get("rooms", [])
+    if not rooms or _point_in_floor(dst_floor, cand):
+        return cand
+    nearest = min(rooms, key=lambda r: g.dist_to_boundary(cand, r["polygon"]))
+    inner = g.interior_point(nearest["polygon"])
+    return (float(inner[0]), float(inner[1]))
+
+
+def _assume_risers(plan: dict, devices: list[dict], rack: dict) -> tuple[dict, list[dict]]:
+    """Nhiều tầng mà tầng có thiết bị không nối được tới tầng đặt rack (không trục đứng, không cầu thang) thì giả định
+    một trục đứng cho mỗi tầng đó, đặt cùng vị trí tương đối với rack. Là giả định cần xác nhận, trả kèm danh sách
+    để báo người dùng. Trả (mặt bằng đã thêm trục, danh sách) hoặc (mặt bằng gốc, []) khi không cần. Không sửa plan gốc."""
+    floors = {f["id"]: f for f in plan["floors"]}
+    rack_floor = rack["floor_id"]
+    if len(floors) < 2 or rack_floor not in floors:
+        return plan, []
+    parent = {fid: fid for fid in floors}
+
+    def find(a: str) -> str:
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    def union(a: str, b: str) -> None:
+        parent[find(a)] = find(b)
+
+    for f in plan["floors"]:
+        for riser in f.get("risers", []):
+            ids = [t for t in riser["through_floor_ids"] if t in floors]
+            for t in ids[1:]:
+                union(ids[0], t)
+        for stair in f.get("stairs", []):
+            if stair.get("to_floor_id") in floors:
+                union(f["id"], stair["to_floor_id"])
+    need = sorted({d["floor_id"] for d in devices if d["floor_id"] in floors and find(d["floor_id"]) != find(rack_floor)})
+    if not need:
+        return plan, []
+    new_plan = copy.deepcopy(plan)
+    new_floors = {f["id"]: f for f in new_plan["floors"]}
+    rack_point = (float(rack["x"]), float(rack["y"]))
+    info = []
+    for n, fid in enumerate(need, start=1):
+        spots = {rack_floor: rack_point, fid: _relative_point(floors[rack_floor], rack_point, floors[fid])}
+        for t, (x, y) in spots.items():
+            new_floors[t].setdefault("risers", []).append({
+                "id": f"TD-GD{n}", "kind": "truc_cap_dung", "position_mm": [x - 250.0, y - 250.0],
+                "size_mm": [500.0, 500.0], "through_floor_ids": [rack_floor, fid], "confidence": 0.5,
+                "assumed_fields": ["position_mm", "through_floor_ids"],
+            })
+        info.append({"floor_id": fid, "floor_name": floors[fid].get("name", fid),
+                     "rack_floor_name": floors[rack_floor].get("name", rack_floor), "point": spots[fid]})
+    return new_plan, info
+
+
+def _unreachable_reason(plan: dict, d: dict, rack: dict) -> str:
+    """Lý do cụ thể một thiết bị không có đường tới rack, để người dùng biết sửa chỗ nào."""
+    by_id = {f.id: f for f in floors_of(plan)}
+    floor = by_id.get(d["floor_id"])
+    if floor is None:
+        return f"Thiết bị '{d['id']}' ở tầng không có trong mặt bằng."
+    if floor.room_at((float(d["x"]), float(d["y"]))) is None:
+        return f"Thiết bị '{d['id']}' nằm ngoài mọi phòng (tầng {floor.name}). Hãy đặt lại vào trong phòng."
+    rack_floor = by_id.get(rack["floor_id"])
+    if rack_floor is not None and rack_floor.room_at((float(rack["x"]), float(rack["y"]))) is None:
+        return f"Tủ rack nằm ngoài mọi phòng (tầng {rack_floor.name}). Hãy đặt lại rack vào trong phòng."
+    return (f"Không tìm được đường đi cáp tới '{d['id']}': phòng của thiết bị không thông tới phòng đặt rack qua cửa "
+            f"hoặc khe tường hẹp (tối đa {int(graph_mod.WALL_GAP_MAX_MM)} mm). Kiểm tra cửa và tường ở giữa.")
+
+
+def _unreachable_run(d: dict, rack: dict, message: str) -> dict:
     """Tuyến không tìm được đường: giữ chỗ để lưu, không tính chiều dài, báo lỗi rõ."""
     endpoints = [{"floor_id": rack["floor_id"], "point": [rack["x"], rack["y"]]},
                  {"floor_id": d["floor_id"], "point": [d["x"], d["y"]]}]
@@ -310,9 +411,7 @@ def _unreachable_run(d: dict, rack: dict) -> dict:
         "horizontal_mm": 0.0, "vertical_mm": 0.0, "slack_mm": 0.0, "spare_mm": 0.0, "total_mm": 0.0, "total_m": 0.0,
         "polyline_mm": endpoints, "polyline": [], "polyline_floors": [], "manual_fields": [],
         "tia_status": "khong_co_duong",
-        "tia": {"status": "error", "code": "khong_co_duong",
-                "message": f"Không tìm được đường đi cáp tới '{d['id']}'. Kiểm tra thiết bị có nằm trong phòng "
-                           "và có lối thông tới rack."},
+        "tia": {"status": "error", "code": "khong_co_duong", "message": message},
         "bin_id": None, "bin": None, "label_hits": [], "crossings": 0,
     }
 

@@ -56,7 +56,8 @@ def compute(
     if body.overrides is not None:
         overrides = {run_id: row.model_dump(exclude_none=True) for run_id, row in body.overrides.items()}
     try:
-        return service.compute_cabling(plan, design, project.form_inputs_json, overrides=overrides)
+        return service.compute_cabling(plan, design, project.form_inputs_json, overrides=overrides,
+                                       trays=svc.drawn_trays(project))
     except service.CablingError as exc:
         raise AppError(409, str(exc)) from None
     except service.OverrideError as exc:

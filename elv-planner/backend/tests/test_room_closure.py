@@ -148,3 +148,19 @@ def test_kich_thuoc_xa_mat_bang_bi_bo():
     dims = analyze_dxf(_save(doc, "dim-far.dxf"))["plan"]["floors"][0]["dimensions"]
     assert len(dims) == 1
     assert max(abs(dims[0]["p1"][0]), abs(dims[0]["p2"][0])) < 10000
+
+
+def test_kich_thuoc_dung_hai_diem_do_lech_ngang_khong_ve_cheo():
+    """Kích thước đứng có hai điểm đo lệch x: đầu vẽ phải thẳng đứng, không nối chéo hai điểm."""
+    doc = _doc()
+    msp = doc.modelspace()
+    _wall(msp, 0, 0, 6000, 200)
+    _wall(msp, 0, 4800, 6000, 5000)
+    _wall(msp, 0, 0, 200, 5000)
+    _wall(msp, 5800, 0, 6000, 5000)
+    _text(msp, "Phòng A", 3000, 2500)
+    msp.add_linear_dim(base=(-1500, 0), p1=(-1000, 0), p2=(0, 5000), angle=90).render()
+    dims = analyze_dxf(_save(doc, "dim-skew.dxf"))["plan"]["floors"][0]["dimensions"]
+    assert dims
+    for d in dims:
+        assert abs(d["p1"][0] - d["p2"][0]) < 1.0 or abs(d["p1"][1] - d["p2"][1]) < 1.0

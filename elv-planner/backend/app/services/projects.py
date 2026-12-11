@@ -114,6 +114,13 @@ def prune_versions(db: Session, project_id: int, current_id: int, keep: int) -> 
     return len(victims)
 
 
+def drawn_trays(project: Project) -> list[dict] | None:
+    """Máng cáp đọc từ bản vẽ DXF đã phân tích ([{floor_id, points}]), hoặc None khi không có."""
+    layout = (getattr(project, "analysis_json", None) or {}).get("elv_layout")
+    trays = layout.get("trays") if isinstance(layout, dict) else None
+    return trays or None
+
+
 def summary(project: Project) -> dict:
     plan = project.current_version.plan_json if project.current_version else None
     return {

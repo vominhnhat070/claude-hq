@@ -227,6 +227,52 @@ def build_proposal(plan: dict, form_inputs: dict | None) -> dict:
     }
 
 
+def build_proposal_from_drawing(plan: dict, layout: dict | None) -> dict:
+    """Phương án lấy đúng thiết bị và rack đã vẽ trong bản vẽ (analysis.elv_layout), không tự đề xuất vị trí.
+
+    Bản vẽ không có rack thì chỉ rack được đề xuất. Ổ mạng chưa có loại thiết bị tương ứng nên được báo, không tính cáp.
+    """
+    floors = floors_of(plan)
+    if not any(fl.rooms for fl in floors):
+        raise NoPlanError("Chưa có mặt bằng để đề xuất. Hãy nhập hoặc phân tích bản vẽ trước.")
+    layout = layout or {}
+    devices = [dict(d) for d in layout.get("devices") or []]
+    rack_dev = dict(layout["rack"]) if layout.get("rack") else None
+    if not devices and rack_dev is None:
+        raise NoPlanError("Bản vẽ không có thiết bị ELV nào (camera, AP, rack). Hãy phân tích lại file DXF có thiết bị.")
+    warnings: list[dict] = []
+    if rack_dev is None:
+        info = rack.plan_rack(floors, devices, form_context(None))
+        if info is None:
+            raise NoPlanError("Bản vẽ chưa có tủ rack và không tìm được vị trí đặt rack.")
+        rack_dev = {
+            "id": "RACK-01", "code": "RACK-01", "type": "rack", "floor_id": info["floor_id"],
+            "room_id": info["room_id"], "room_name": info["room_name"], "x": info["x"], "y": info["y"],
+            "direction_deg": 0.0, "reason": info["reason"], "locked": False, "assumed": True,
+        }
+        warnings.append(_warn("rack_de_xuat", "Bản vẽ chưa có tủ rack, vị trí rack là đề xuất tự động.",
+                              rack_dev["id"], "info"))
+    devices.append(rack_dev)
+    check = validate_devices(plan, devices)
+    for err in check["errors"]:
+        warnings.append({**err, "severity": "error"})
+    warnings.extend(check["warnings"])
+    warnings.extend(tia_warnings(devices, rack_dev, floors))
+    outlets = len(layout.get("data_outlets") or [])
+    if outlets:
+        warnings.append(_warn("o_mang_chua_tinh", f"Bản vẽ có {outlets} ổ mạng. Hệ thống chưa có loại thiết bị ổ mạng "
+                              "nên chưa tính cáp cho chúng.", None, "info"))
+    counts = {t: sum(1 for d in devices if d["type"] == t) for t in ("camera_dome", "camera_body", "ap", "rack")}
+    return {
+        "devices": devices,
+        "rack": {"device_id": rack_dev["id"], "floor_id": rack_dev["floor_id"], "reason": rack_dev["reason"]},
+        "summary": {"cameras": counts["camera_dome"] + counts["camera_body"], "aps": counts["ap"], "by_type": counts},
+        "warnings": warnings,
+        "assumptions": ["Thiết bị và rack lấy đúng vị trí trong bản vẽ (assumed = false), không tự đề xuất."],
+        "source": "drawing",
+    }
+
+
 def _device(code: str, raw: dict) -> dict:
     out = {
         "id": code, "code": code, "type": raw["type"], "floor_id": raw["floor_id"],
