@@ -50,6 +50,7 @@ SYMBOLS = json.loads(Path(__file__).with_name("symbols.json").read_text(encoding
 LABEL_HEIGHT_MM = 400.0  # cỡ tên camera và AP, bằng chữ C01/W01 trong bản vẽ của người dùng
 CAM_LABEL_AHEAD_MM = 1300.0  # tên camera đặt trước ống kính, ngoài các tia của ký hiệu
 AP_LABEL_ABOVE_MM = 340.0
+WIRE_SHIFT_MM = 75.0  # camera lệch một bên, wifi bên kia: đi chung đường thành hai nét thẳng song song
 CAM_KINDS = ("camera_dome", "camera_body")
 FRAME_W_MM = 14000.0
 FRAME_H_MM = 3200.0
@@ -75,10 +76,12 @@ def layer_names(style: str) -> dict[str, str]:
 def run_segments(model: ExportModel, kind: str) -> list[list[tuple[str, list[tuple[float, float]]]]]:
     """Các đoạn polyline (tách theo tầng) của tuyến loại 'camera' hoặc 'ap'. Dùng để vẽ và để kiểm thử đếm."""
     wanted = CAM_KINDS if kind == "camera" else ("ap",)
+    d = WIRE_SHIFT_MM if kind == "camera" else -WIRE_SHIFT_MM
     out = []
-    for run in model.reachable_runs:
+    for run in model.straight_runs:
         if run["device_type"] in wanted:
-            out.extend(split_by_floor(run))
+            out.extend([(floor_id, [(x + d, y + d) for x, y in pts])]
+                       for [(floor_id, pts)] in split_by_floor(run))
     return out
 
 
@@ -190,15 +193,10 @@ def _draw_devices(msp, model: ExportModel, offsets, names: dict[str, str]) -> No
 
 
 def _draw_runs(msp, model: ExportModel, offsets, names: dict[str, str]) -> None:
-    for run in model.reachable_runs:
-        layer = names["cap_camera"] if run["device_type"] in CAM_KINDS else names["cap_wifi"]
-        segs = split_by_floor(run)
-        if not segs:
-            continue
-        for seg in segs:
-            floor_id, pts = seg[0][0], seg[0][1]
-            shifted = [shift(p, offsets[floor_id]) for p in pts]
-            msp.add_lwpolyline(shifted, dxfattribs={"layer": layer, "lineweight": 35})
+    for kind, key in (("camera", "cap_camera"), ("ap", "cap_wifi")):
+        for [(floor_id, pts)] in run_segments(model, kind):
+            msp.add_lwpolyline([shift(p, offsets[floor_id]) for p in pts],
+                               dxfattribs={"layer": names[key], "lineweight": 35})
 
 
 def _draw_frame(msp, model: ExportModel, bounds, names: dict[str, str], issued: date) -> None:

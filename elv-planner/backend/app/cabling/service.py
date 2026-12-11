@@ -126,8 +126,10 @@ def _route_plan(plan: dict, devices: list[dict], rack: dict, trays: list[dict] |
 
 
 def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
-                    overrides: Mapping[str, Mapping] | None = None, trays: list[dict] | None = None) -> dict:
-    """trays: máng cáp đã vẽ trong bản vẽ ([{floor_id, points}]). Có máng thì dây đi theo máng (xem graph.build_graph)."""
+                    overrides: Mapping[str, Mapping] | None = None, trays: list[dict] | None = None,
+                    lanes: bool = True) -> dict:
+    """trays: máng cáp đã vẽ trong bản vẽ ([{floor_id, points}]). Có máng thì dây đi theo máng (xem graph.build_graph).
+    lanes=False: không tách làn song song, các tuyến đi chung đường trùng lên nhau (dùng để vẽ DXF cho gọn)."""
     devices_all = list(design.get("devices") or [])
     if not devices_all:
         raise CablingError("Chưa có thiết bị để đi cáp. Hãy đề xuất và lưu thiết bị trước.")
@@ -149,7 +151,7 @@ def compute_cabling(plan: dict, design: Mapping, form_inputs: Mapping | None,
     rack_h = len_mod.DEFAULT_RACK_HEIGHT_MM
     graph, paths, labels = _route_plan(plan, devices, rack, trays)
     found = {d_id: p for d_id, p in paths.items() if p is not None}
-    polylines = routes_mod.build_polylines(found, LANE_SPACING_MM) if found else {}
+    polylines = routes_mod.build_polylines(found, LANE_SPACING_MM if lanes else 0.0) if found else {}
 
     elev = {fl["id"]: float(fl["elevation_mm"]) for fl in plan["floors"]}
     runs: list[dict] = []

@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
+from functools import cached_property
 
 from app.cabling import service as cabling_service
 from app.services.projects import drawn_trays
@@ -34,6 +35,13 @@ class ExportModel:
     design: dict
     result: dict
     devices: list[dict] = field(default_factory=list)
+    trays: list[dict] | None = None
+
+    @cached_property
+    def straight_runs(self) -> list[dict]:
+        """Tuyến không tách làn, để vẽ DXF thẳng. Chiều dài và vật tư vẫn lấy từ result."""
+        result = cabling_service.compute_cabling(self.plan, self.design, None, trays=self.trays, lanes=False)
+        return [r for r in result["runs"] if r.get("polyline")]
 
     @property
     def floors(self) -> list[dict]:
@@ -117,9 +125,9 @@ def load_model(project, author_name: str, today: date | None = None) -> ExportMo
     reason = check_available(plan, design)
     if reason is not None:
         raise ExportUnavailable(reason)
+    trays = drawn_trays(project)
     try:
-        result = cabling_service.compute_cabling(plan, design, project.form_inputs_json,
-                                                 trays=drawn_trays(project))
+        result = cabling_service.compute_cabling(plan, design, project.form_inputs_json, trays=trays)
     except cabling_service.CablingError as exc:
         raise ExportUnavailable(str(exc)) from None
     return ExportModel(
@@ -132,4 +140,5 @@ def load_model(project, author_name: str, today: date | None = None) -> ExportMo
         design=design,
         result=result,
         devices=list(design.get("devices") or []),
+        trays=trays,
     )

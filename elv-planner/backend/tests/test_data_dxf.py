@@ -16,7 +16,7 @@ import unicodedata
 
 import pytest
 
-from app.export.dxf import build_dxf, layer_names
+from app.export.dxf import WIRE_SHIFT_MM, build_dxf, layer_names
 from tests.export_helpers import model_of
 from tests.helpers import load_sample_plan
 from tests.test_data_reconcile import NHA, SHOW, floor_offsets_expected, pipeline
@@ -149,12 +149,13 @@ def test_toa_do_khop_mat_bang_sai_so_0(dxf_pack, name):
     assert got == want
 
     # Tuyến: mọi đỉnh của polyline cáp trùng đường đi trên mặt bằng đã dịch tầng.
-    reachable = [r for r in res["runs"] if r["tia_status"] != "khong_co_duong"]
     want_cable = []
-    for run in reachable:
-        layer = "ELV-CAP CAMERA" if run["device_type"] in ("camera_dome", "camera_body") else "ELV-CAP WIFI"
+    for run in model.straight_runs:
+        camera = run["device_type"] in ("camera_dome", "camera_body")
+        layer = "ELV-CAP CAMERA" if camera else "ELV-CAP WIFI"
+        d = WIRE_SHIFT_MM if camera else -WIRE_SHIFT_MM
         for seg in _segments(run):
-            pts = [(round(p[0] + offs[f][0], 6), round(p[1] + offs[f][1], 6)) for f, p in seg]
+            pts = [(round(p[0] + d + offs[f][0], 6), round(p[1] + d + offs[f][1], 6)) for f, p in seg]
             want_cable.append((layer, pts))
     got_cable = []
     for e in ents:
